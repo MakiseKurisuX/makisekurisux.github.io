@@ -12,6 +12,7 @@ const PATHS: Record<string, string> = {
   arrowDown: 'M12 3v17m0 0-7-7m7 7 7-7',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   terminal: 'M3 4h18v16H3zM7 9l3 3-3 3M12 15h5',
+  play: 'M6 3.5v17L20.5 12z',
   close: 'M5 5l14 14M19 5 5 19',
 };
 export type IconName = keyof typeof PATHS;
@@ -22,7 +23,7 @@ type Props = { name: IconName; size?: number; className?: string; strokeWidth?: 
 export function Icon({ name, size = 20, className, strokeWidth = 2.4 }: Props) {
   return (
     <svg className={'et-icon' + (className ? ' ' + className : '')} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d={PATHS[name]} fill={name === 'moon' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="square" strokeLinejoin="miter" />
+      <path d={PATHS[name]} fill={name === 'moon' || name === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="square" strokeLinejoin="miter" />
     </svg>
   );
 }

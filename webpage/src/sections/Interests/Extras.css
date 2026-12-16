@@ -1,0 +1,147 @@
+/* "What I'm listening to" and "Character stats": the second row of Beyond Code. Prefix: .sec-interests */
+.sec-interests__extras {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(48px, 7vw, 80px);
+  margin-top: clamp(56px, 7vw, 104px);
+}
+@media (min-width: 1024px) {
+  .sec-interests__extras { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(40px, 5vw, 96px); align-items: start; }
+}
+@media (min-width: 601px) and (max-width: 1023px) {
+  .sec-interests__songs { max-width: 640px; }
+  .sec-interests__stats { width: min(100%, 480px); justify-self: end; }
+}
+.sec-interests__extra-title { margin: 0 0 var(--sp-5) 6px; }
+.sec-interests__player,
+.sec-interests__status {
+  position: relative;
+  background: var(--title-slab);
+  color: #f4f0e6;
+  border: var(--ink-mid) solid var(--title-text);
+  box-shadow: var(--off-l) var(--off-l) 0 var(--c-accent);
+}
+
+/* ---- the player ---- */
+.sec-interests__stage { position: relative; aspect-ratio: 16 / 9; min-height: 200px; width: 100%; overflow: hidden; background: #05060f; }
+.sec-interests__stage:focus { outline: none; }
+.sec-interests__stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.sec-interests__start {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  color: #05060f;
+  background: repeating-linear-gradient(-60deg, #12163a 0 26px, #0b0e24 26px 52px);
+}
+.sec-interests__start:focus-visible { outline: 4px solid #8fe3f0; outline-offset: -6px; }
+/* the record: an HTML box turning on the compositor, with a highlight so the turning shows */
+.sec-interests__disc {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  height: 84%;
+  aspect-ratio: 1;
+  margin-left: -24%;
+  border-radius: 50%;
+  border: 4px solid #f4f0e6;
+  background:
+    conic-gradient(from 30deg, transparent 0 8%, rgba(143, 227, 240, 0.4) 8% 13%, transparent 13% 50%, rgba(143, 227, 240, 0.4) 50% 55%, transparent 55%),
+    repeating-radial-gradient(circle, #05060f 0 7px, #1b2048 7px 8.5px);
+  -webkit-mask: radial-gradient(circle closest-side, #000 99%, transparent);
+  mask: radial-gradient(circle closest-side, #000 99%, transparent);
+}
+/* its label */
+.sec-interests__disc::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #05060f 0 9%, #f4f0e6 10% 20%, transparent 21%), conic-gradient(from 20deg, #ff4524 0 50%, #ffc66e 50% 100%);
+}
+[data-motion="full"] .sec-interests__disc { animation: sec-interests-spin 5s linear infinite; }
+[data-motion="full"] .sec-interests__start:hover .sec-interests__disc { animation-duration: 2s; }
+[data-offscreen] .sec-interests__disc { animation-play-state: paused; }
+@keyframes sec-interests-spin { to { transform: rotate(360deg); } }
+.sec-interests__arm {
+  position: absolute;
+  top: 6%;
+  right: 17%;
+  width: 7px;
+  height: 56%;
+  background: #f4f0e6;
+  box-shadow: 0 0 0 3px #05060f;
+  transform: rotate(24deg);
+  transform-origin: 50% 0;
+}
+.sec-interests__go {
+  position: absolute;
+  left: 7%;
+  bottom: 10%;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 60px;
+  background: #ff4524;
+  box-shadow: var(--off-m) var(--off-m) 0 #05060f;
+  transform: skewX(var(--skew-btn));
+  transition: transform var(--dur-snap) var(--ease-snap);
+}
+.sec-interests__start:hover .sec-interests__go,
+.sec-interests__start:focus-visible .sec-interests__go { background: #f4f0e6; transform: skewX(var(--skew-btn)) translateX(8px) scale(1.08); }
+
+.sec-interests__tracks { list-style: none; margin: 0; padding: 0; border-top: var(--ink-mid) solid #f4f0e6; }
+.sec-interests__tracks li + li { border-top: 1.5px solid rgba(244, 240, 230, 0.22); }
+.sec-interests__track {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 18px;
+  border: 0;
+  background: none;
+  color: #f4f0e6;
+  font: inherit;
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.sec-interests__track-mark { color: #8fe3f0; }
+.sec-interests__track-title { font-family: "Do Hyeon", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif; overflow-wrap: anywhere; }
+.sec-interests__track-artist { color: #cfcbe0; font-size: var(--fs-small); }
+.sec-interests__track[aria-current] { background: #ff4524; color: #05060f; }
+.sec-interests__track[aria-current] > span { color: inherit; }
+.sec-interests__track:hover,
+.sec-interests__track:focus-visible { background: #f4f0e6; color: #05060f; outline: none; box-shadow: inset 8px 0 0 #ff4524; }
+.sec-interests__track:focus-visible { outline: 4px solid #8fe3f0; outline-offset: 2px; position: relative; z-index: 1; }
+.sec-interests__track:hover > span,
+.sec-interests__track:focus-visible > span { color: inherit; }
+
+/* ---- the stats ---- */
+.sec-interests__status { padding: var(--sp-4) var(--sp-2) var(--sp-3); background: repeating-linear-gradient(-60deg, #0b0e24 0 26px, #05060f 26px 52px); }
+.sec-interests__status svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sec-interests__web { fill: none; stroke: #8fe3f0; stroke-opacity: 0.38; stroke-width: 1.5; }
+.sec-interests__shape { transform-origin: 220px 190px; }
+.sec-interests__shape-shadow { fill: #f4f0e6; }
+.sec-interests__shape-fill { fill: #ff4524; stroke: #05060f; stroke-width: 4; stroke-linejoin: miter; }
+.sec-interests__stat { fill: #f4f0e6; font-family: var(--font-body); font-size: 23px; }
+.sec-interests__stat-level { fill: #ffc66e; }
+/* levels burst out from the centre once, on first sight */
+[data-motion="full"] .sec-interests__status[data-pop] .sec-interests__shape { animation-name: sec-interests-level; animation-duration: 620ms; }
+@keyframes sec-interests-level {
+  0% { transform: scale(0) rotate(-50deg); animation-timing-function: var(--ease-snap); }
+  55% { transform: scale(1.14) rotate(5deg); animation-timing-function: var(--ease-settle); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@media (max-width: 600px) {
+  .sec-interests__player, .sec-interests__status { box-shadow: var(--off-m) var(--off-m) 0 var(--c-accent); }
+  .sec-interests__extra-title { margin-left: 2px; }
+  .sec-interests__track { grid-template-columns: 1.4em minmax(0, 1fr); padding: 11px 14px; }
+  .sec-interests__track-artist { grid-column: 2; }
+}
+.sec-interests__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

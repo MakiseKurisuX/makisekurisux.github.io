@@ -93,6 +93,11 @@ test('interests and footer', () => {
   expect(C.ARTICLES_HEADING).toBe(spans('INT-05')[0]);
   expect(C.ARTICLES_INTRO).toBe(spans('INT-06')[0]);
   expect(C.ARTICLES).toEqual(['INT-07', 'INT-08'].map((id) => ({ label: spans(id)[0], href: spans(id)[1] })));
+  expect(C.SONGS_HEADING).toBe(spans('INT-09')[0]);
+  expect(C.TRACKS.flatMap((t) => [t.id, t.title])).toEqual(spans('INT-10'));
+  expect([C.STATS_HEADING, ...C.STATS.map((s) => s.label)]).toEqual(spans('INT-11'));
+  for (const s of C.STATS) expect(s.level >= 1 && s.level <= C.STAT_MAX).toBe(true);
+  expect(Object.keys(C.TERMINAL_SECRETS)).toEqual(spans('TERM-secret').slice(0, 5));
   expect(C.copyright(2026)).toBe(spans('FTR-04')[1]);
 });
 

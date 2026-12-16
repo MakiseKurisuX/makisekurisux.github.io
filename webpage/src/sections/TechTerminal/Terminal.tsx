@@ -1,12 +1,13 @@
 import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Bubble, BubbleMark } from '../../foundation';
-import { TERMINAL_CAPTION, TERMINAL_TITLE, TERMINAL_PROMPT, TERMINAL_WELCOME, TERMINAL_CLEARED, terminalNotFound, TERMINAL_COMMANDS } from '../../content';
+import { TERMINAL_CAPTION, TERMINAL_TITLE, TERMINAL_PROMPT, TERMINAL_WELCOME, TERMINAL_CLEARED, terminalNotFound, TERMINAL_COMMANDS, TERMINAL_SECRETS } from '../../content';
 
 /** input = an echoed command; out = a command's verbatim output (kept on its columns);
  *  note = a one-line message (welcome, cleared, not found), which may wrap. */
 type Entry = { id: number; kind: 'input' | 'out' | 'note'; text: string };
 
-const has = (k: string) => Object.prototype.hasOwnProperty.call(TERMINAL_COMMANDS, k);
+const COMMANDS: Record<string, string> = { ...TERMINAL_COMMANDS, ...TERMINAL_SECRETS };
+const has = (k: string) => Object.prototype.hasOwnProperty.call(COMMANDS, k);
 
 /**
  * The baseline terminal (CONTENT.md section 6), behaviour for behaviour: trimmed + lower-cased lookup,
@@ -60,7 +61,7 @@ export function Terminal({ onFirstUse }: { onFirstUse?: () => void }) {
       return;
     }
     const next = [...history, entry('input', cmd)];
-    if (has(trimmed)) next.push(entry('out', TERMINAL_COMMANDS[trimmed]));
+    if (has(trimmed)) next.push(entry('out', COMMANDS[trimmed]));
     else if (trimmed !== '') next.push(entry('note', terminalNotFound(trimmed)));
     setHistory(next);
     setCommandHistory((prev) => [cmd, ...prev]);

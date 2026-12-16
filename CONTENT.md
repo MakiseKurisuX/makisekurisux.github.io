@@ -131,6 +131,9 @@ Available commands:
   contact   - Get my contact info
   pokemon   - 🎮 A fun secret
   clear     - Clear terminal
+
+Psst: play a song, check my stats,
+or start a battle.
 ```
 - [ ] **TERM-about** (13-18)
 ```
@@ -176,6 +179,7 @@ Available commands:
  I bring to competitive Pokémon." 🐉
 ```
 - [ ] **TERM-clear**: see TERM-02.
+- [ ] **TERM-secret** (ADDED 2026-12-16 at the owner's request; not in the old source): unlisted commands `song`, `stats`, `battle`, `sudo`, `sudo hire ervin`. Text lives in `webpage/src/content/extras.ts`; the last lines of TERM-help hint at them.
 
 ---
 
@@ -253,6 +257,9 @@ Available commands:
 - [ ] **INT-06** `A collection of the various teams and articles I have written over my several years of playing VGC.` (158)
 - [ ] **INT-07** Link `🏆 Top 16, Victory Road Spring Qualifier` → `https://www.smogon.com/forums/threads/the-gunner-turtle-and-the-dragonic-shark-top-16-victory-road-qualifier-4.3685528/` (new tab) (163-187)
 - [ ] **INT-08** Link `📝 Smogon VGC Player League Report` → `https://www.smogon.com/forums/threads/new-blood-smogon-vgc-pl-report.3690004/` (new tab) (191-215)
+- [ ] **INT-09** (ADDED 2026-12-16 at the owner's request, like INT-10 and INT-11) Sub-heading: `What I'm Listening To`
+- [ ] **INT-10** The owner's three YouTube picks, played in rotation: `j9Sn1nFGQQ8` `Color Your Night` · `H6Iq0Mh0tEY` `Roaris` · `Fu2Oa7KVzQ8` `雪唄 (yukiuta)`
+- [ ] **INT-11** Sub-heading: `Character Stats`. A joke chart, levels 1 to 5: `Python` `Karaoke` `Prediction` `Caffeine` `Sleep`
 
 ---
 

@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { INTERESTS_HEADING, VGC_IMAGE, VGC_HEADING, VGC_PARAGRAPHS, ARTICLES_HEADING, ARTICLES_INTRO, ARTICLES } from '../../content';
 import { SectionFrame, TitleCard, Icon, SceneLayer, SceneArt, Bubble, BubbleMark, usePopOnce } from '../../foundation';
 import { farPlate, streetPlate, bridgePlate, stairPlate } from './interestsScene';
+import { NowPlaying } from './NowPlaying';
+import { Stats } from './Stats';
 import './Interests.css';
+import './Extras.css';
 
 /** The championship logo (existing site content, hot-linked) on a paper plate so a transparent logo reads in
  *  both lighting states; space is reserved before load; on failure a hatched plate keeps the same name.
@@ -82,6 +85,11 @@ export function Interests() {
             ))}
           </ul>
         </div>
+      </div>
+
+      <div className="sec-interests__extras">
+        <NowPlaying />
+        <Stats />
       </div>
     </SectionFrame>
   );

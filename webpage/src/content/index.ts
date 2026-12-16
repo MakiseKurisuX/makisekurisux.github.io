@@ -7,3 +7,4 @@ export * from './projects';
 export * from './interests';
 export * from './footer';
 export * from './logos';
+export * from './extras';
