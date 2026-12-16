@@ -40,6 +40,7 @@ export const TECH_LOGOS: Record<string, string | null> = {
   "NLP": "https://cdn-icons-png.flaticon.com/512/3655/3655512.png",
   "PyTorch": "https://upload.wikimedia.org/wikipedia/commons/9/96/Pytorch_logo.png",
   "Scikit-learn": "https://upload.wikimedia.org/wikipedia/commons/0/05/Scikit_learn_logo_small.svg",
+  "Rust": null /* no logo in the baseline site */,
   "Git": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Git_icon.svg",
   "Flask": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Flask_logo.svg",
   "Microsoft Azure": null /* broken: https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Microsoft_Azure_Logo.svg/2560px-Microsoft_Azure_Logo.svg.png */,

@@ -1,8 +1,10 @@
 /* Scene cuts: a canted slab over the seam between two paintings. Zero layout height, so there is never an
    empty band. skewY keeps it exactly frame-wide (no horizontal overflow). --cut-t must stay above the rise
-   of the cant across the frame (10.5vw at 6deg) or the straight seam would show at the edges. */
+   of the cant across the frame (10.5vw at 6deg) or the straight seam would show at the edges; the band is
+   also lifted by a few pixels so the thin top margin at the low corner never rounds to nothing on phones. */
 .et-cut {
   --cut-t: 11.2vw;
+  --cut-lift: 3px;
   position: relative;
   z-index: var(--z-cut);
   height: 0;
@@ -10,8 +12,8 @@
 }
 .et-cut__band {
   position: absolute;
-  inset: calc(var(--cut-t) / -2) 0 auto 0;
-  height: var(--cut-t);
+  inset: calc(var(--cut-t) / -2 - var(--cut-lift)) 0 auto 0;
+  height: calc(var(--cut-t) + var(--cut-lift));
   overflow: hidden;
   transform: skewY(var(--cant));
   background: var(--c-ink);
@@ -19,22 +21,82 @@
   border-bottom: clamp(5px, 0.8vw, 12px) solid var(--c-accent);
 }
 .et-cut__piece { position: absolute; display: block; }
+/* passing layers only exist while the cut is scroll-driven; the still frame never shows them */
+.et-cut__pass { display: none; }
 
-/* ---- slash: one paper blade and an accent sliver crossing it from the other side ---- */
+/* ---- slash: a paper blade with ink speed streaks, an accent sliver crossing it, knife nicks, and an ink
+        whip that passes in front of everything as the cut crosses the middle of the screen ---- */
 .et-cut__slab { inset: 26% -2% 26% 8%; background: var(--title-text); clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%); }
+.et-cut__speed {
+  inset: 34% -2% 34% 36%;
+  background: repeating-linear-gradient(180deg, var(--c-ink) 0 2px, transparent 2px 7px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 62% 100%, 78% 82%, 30% 66%, 70% 48%, 16% 32%, 58% 16%);
+}
 .et-cut__sliver { inset: 60% 34% 10% -2%; background: var(--c-accent); clip-path: polygon(0 0, 100% 0, 95% 100%, 0 100%); }
+.et-cut__nick {
+  --x: 12%;
+  top: -10%;
+  left: var(--x);
+  width: clamp(3px, 0.32vw, 6px);
+  height: 120%;
+  background: var(--title-text);
+  transform: skewX(-38deg);
+  transform-origin: 50% 0;
+}
+.et-cut__nick--2 { --x: 15.2%; height: 84%; top: 8%; }
+.et-cut__nick--3 { --x: 91%; background: var(--c-accent); width: clamp(5px, 0.6vw, 10px); }
+.et-cut__whip {
+  inset: 0 auto 0 0;
+  width: 28%;
+  background: linear-gradient(90deg, var(--title-text) 0 2.4%, var(--c-ink) 2.4% 64%, var(--c-accent) 64% 70%, var(--c-ink) 70%);
+  clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+}
 .et-cut--flip .et-cut__slab { inset: 26% 8% 26% -2%; clip-path: polygon(0 0, 100% 0, 93% 100%, 0 100%); }
+.et-cut--flip .et-cut__speed { inset: 34% 36% 34% -2%; scale: -1 1; }
 .et-cut--flip .et-cut__sliver { inset: 10% -2% 60% 34%; clip-path: polygon(5% 0, 100% 0, 100% 100%, 0 100%); }
+.et-cut--flip .et-cut__nick { left: calc(100% - var(--x)); transform: skewX(38deg); }
+.et-cut--flip .et-cut__whip { scale: -1 1; }
 
-/* ---- shutter: slats biting in alternately from the top and the bottom edge ---- */
+/* ---- shutter: slats biting in alternately from the top and the bottom edge, hazard tape along the
+        top, and a heavy bar that drops straight through the frame ---- */
 .et-cut__slat { width: 10%; height: 62%; background: var(--title-text); transform: skewX(-24deg); }
 .et-cut__slat--up { top: 0; }
 .et-cut__slat--down { bottom: 0; background: var(--c-accent); }
+/* hazard tape along the top edge of the shutter */
+.et-cut__teeth {
+  inset: 0 0 auto 0;
+  height: 12%;
+  background: repeating-linear-gradient(-56deg, var(--c-ink) 0 0.7vw, var(--c-accent) 0.7vw 1.4vw);
+  border-bottom: 2px solid var(--c-ink);
+  transform-origin: 0 50%;
+}
+.et-cut__drop {
+  inset: 0 -2% auto -2%;
+  height: 36%;
+  background: linear-gradient(var(--title-text) 0 62%, var(--c-ink) 62% 74%, var(--c-accent) 74%);
+  clip-path: polygon(0 18%, 100% 0, 100% 82%, 0 100%);
+}
 
-/* ---- burst: the loudest, used once: the whole slab goes hot, ink speed lines tear through it ---- */
+/* ---- burst: the loudest, used once: the whole slab goes hot, ink speed lines tear through it, a paper fan
+        opens against them, and an impact star punches through the middle and is gone ---- */
 .et-cut--burst .et-cut__band { background: var(--c-accent); border-bottom-color: var(--c-ink); }
-.et-cut__lines { inset: 0; width: 100%; height: 100%; max-width: none; fill: var(--c-ink); }
+.et-cut__lines,
+.et-cut__fan { inset: 0; width: 100%; height: 100%; max-width: none; fill: var(--c-ink); }
+.et-cut__fan { fill: var(--title-text); opacity: 0.9; }
 .et-cut__wedge { inset: 34% -2% 34% 40%; background: var(--title-text); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.et-cut__star {
+  left: 50%;
+  top: 50%;
+  width: 22vw;
+  height: 22vw;
+  margin: -11vw 0 0 -11vw;
+  max-width: none;
+  overflow: visible;
+  fill: var(--title-text);
+  stroke: var(--c-ink);
+  stroke-width: 8;
+  stroke-linejoin: miter;
+}
 
 /* ---- motion: scroll-linked and stepped on twos. Longhands only (the minifier breaks the shorthand) ---- */
 @supports (animation-timeline: view()) {
@@ -46,17 +108,41 @@
     animation-timeline: --et-cut;
     animation-range: cover 12% cover 44%;
   }
+  [data-motion="full"] .et-cut__pass { display: block; }
+
   [data-motion="full"] .et-cut__slab { animation-name: et-cut-right; }
+  [data-motion="full"] .et-cut__speed { animation-name: et-cut-streak; animation-range: cover 14% cover 46%; }
   [data-motion="full"] .et-cut__sliver { animation-name: et-cut-left; animation-range: cover 26% cover 50%; }
+  [data-motion="full"] .et-cut__nick { animation-name: et-cut-nick; animation-timing-function: steps(3, end); animation-range: cover 20% cover 30%; }
+  [data-motion="full"] .et-cut__nick--2 { animation-range: cover 24% cover 33%; }
+  [data-motion="full"] .et-cut__nick--3 { animation-range: cover 36% cover 46%; }
+  [data-motion="full"] .et-cut__whip { animation-name: et-cut-whip; animation-timing-function: steps(9, end); animation-range: cover 38% cover 62%; }
   [data-motion="full"] .et-cut--flip .et-cut__slab { animation-name: et-cut-left; }
   [data-motion="full"] .et-cut--flip .et-cut__sliver { animation-name: et-cut-right; }
+  [data-motion="full"] .et-cut--flip .et-cut__whip { animation-name: et-cut-whip-back; }
+
   [data-motion="full"] .et-cut__slat--up { animation-name: et-cut-up; }
   [data-motion="full"] .et-cut__slat--down { animation-name: et-cut-down; animation-range: cover 22% cover 50%; }
+  [data-motion="full"] .et-cut__teeth { animation-name: et-cut-teeth; animation-timing-function: steps(8, end); animation-range: cover 30% cover 50%; }
+  [data-motion="full"] .et-cut__drop { animation-name: et-cut-drop; animation-timing-function: steps(7, end); animation-range: cover 40% cover 60%; }
+
   [data-motion="full"] .et-cut__lines { animation-name: et-cut-burst; }
+  [data-motion="full"] .et-cut__fan { animation-name: et-cut-fan; animation-range: cover 20% cover 48%; }
   [data-motion="full"] .et-cut__wedge { animation-name: et-cut-right; animation-range: cover 28% cover 48%; }
+  [data-motion="full"] .et-cut__star { animation-name: et-cut-star; animation-timing-function: steps(5, end); animation-range: cover 36% cover 56%; }
 }
-@keyframes et-cut-right { from { translate: 100% 0; } to { translate: 0 0; } }
-@keyframes et-cut-left { from { translate: -105% 0; } to { translate: 0 0; } }
-@keyframes et-cut-up { from { translate: 0 -105%; } to { translate: 0 0; } }
-@keyframes et-cut-down { from { translate: 0 105%; } to { translate: 0 0; } }
+/* blades overshoot and settle back on the last drawing */
+@keyframes et-cut-right { 0% { translate: 100% 0; } 82% { translate: -3% 0; } 100% { translate: 0 0; } }
+@keyframes et-cut-left { 0% { translate: -105% 0; } 82% { translate: 3% 0; } 100% { translate: 0 0; } }
+@keyframes et-cut-up { 0% { translate: 0 -105%; } 80% { translate: 0 6%; } 100% { translate: 0 0; } }
+@keyframes et-cut-down { 0% { translate: 0 105%; } 80% { translate: 0 -6%; } 100% { translate: 0 0; } }
 @keyframes et-cut-burst { from { scale: 3 1; } to { scale: 1 1; } }
+@keyframes et-cut-fan { from { scale: 0.3 1; rotate: 0deg; } to { scale: 1 1; rotate: 0deg; } }
+@keyframes et-cut-streak { from { translate: 70% 0; scale: 0.4 1; } to { translate: 0 0; scale: 1 1; } }
+@keyframes et-cut-nick { from { scale: 1 0; } to { scale: 1 1; } }
+@keyframes et-cut-teeth { from { scale: 0 1; } to { scale: 1 1; } }
+/* passing layers: off the band at both ends of their range, so nothing is left behind */
+@keyframes et-cut-whip { from { translate: 380% 0; } to { translate: -120% 0; } }
+@keyframes et-cut-whip-back { from { translate: -120% 0; } to { translate: 380% 0; } }
+@keyframes et-cut-drop { from { translate: 0 -110%; } to { translate: 0 300%; } }
+@keyframes et-cut-star { 0% { scale: 0; rotate: -30deg; } 40% { scale: 1.25; rotate: 0deg; } 70% { scale: 1; rotate: 6deg; } 100% { scale: 0; rotate: 20deg; } }

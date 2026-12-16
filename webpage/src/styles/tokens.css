@@ -10,26 +10,26 @@
 :root {
   /* ---- type ---- */
   --font-display: "Anton", "Impact", "Haettenschweiler", "Arial Narrow Bold", sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Do Hyeon", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
   --fs-hero: clamp(84px, 13.2vw, 196px);      /* hero title only */
   --fs-display-l: clamp(52px, 8.4vw, 128px);  /* section title cards */
   --fs-display-m: clamp(34px, 4.6vw, 64px);   /* sub title cards */
   --fs-display-s: clamp(24px, 2.4vw, 32px);   /* small display labels */
-  --fs-lead: clamp(1.0625rem, 1.45vw, 1.3125rem);       /* short punchy lines */
-  --fs-body: 1.0625rem;
-  --fs-small: 0.9062rem;
-  --fs-label: 0.8125rem;                           /* uppercase, tracked */
+  --fs-lead: clamp(1.1875rem, 1.6vw, 1.4375rem);       /* short punchy lines */
+  --fs-body: 1.1875rem;                       /* Do Hyeon runs small: one step up from a usual body size */
+  --fs-small: 1.0625rem;
+  --fs-label: 0.9375rem;                           /* uppercase, tracked */
   --fs-mono: 0.875rem;
   --lh-display: 0.86;
   --lh-tight: 1.2;
-  --lh-body: 1.6;
-  --track-label: 0.14em;
+  --lh-body: 1.5;
+  --track-label: 0.08em;
   --track-display: 0.005em;
-  --fw-body: 420;
-  --fw-strong: 680;
-  --fw-heavy: 800;
+  --fw-body: 400;                             /* the body face has one weight: stress with colour or size */
+  --fw-strong: 400;
+  --fw-heavy: 400;
 
   /* ---- spacing (4px base) ---- */
   --sp-1: 4px;
@@ -99,7 +99,7 @@
 }
 
 @media (max-width: 480px) {
-  :root { --fs-body: 1rem; --fs-small: 0.875rem; --fs-mono: 0.8125rem; }
+  :root { --fs-body: 1.125rem; --fs-small: 1rem; --fs-mono: 0.8125rem; }
 }
 
 /* ==========================================================================
@@ -107,6 +107,7 @@
    ========================================================================== */
 :root,
 [data-theme="night"] {
+  --sc-go: #46eba8; --sc-glow-go: rgba(70, 235, 168, 0.42);
   /* UI */
   --c-page: #05060f;          /* page background between scenes */
   --c-ink: #05060f;           /* ink lines and ink slabs */
@@ -170,6 +171,7 @@
    corridor tubes are off, the sky is washed, the signal is still red.
    ========================================================================== */
 [data-theme="morning"] {
+  --sc-go: #19b97c; --sc-glow-go: rgba(25, 185, 124, 0.26);
   --c-page: #e9e4f0;
   --c-ink: #10132a;
   --c-surface: #f7f3ea;

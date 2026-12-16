@@ -235,6 +235,7 @@ Available commands:
 - Each card is one link as a whole (CardActionArea `href`, `target="_blank"`, no `rel`). It contains the image (`alt` = title), the title, the description and tech logos (`alt="Tech Logo"`). Projects have no dates.
 - [ ] **PROJ-01** (8-19): title `MindConnect` · description `Mental Health Application for Students` · image `src/images/AppIcon.png` · link `https://github.com/MakiseKurisuX/MindConnect` · tech logos: React Native, TypeScript, Node.js, Firebase
 - [ ] **PROJ-02** (20-31): title `Project Crisis` · description `Adversarial Machine Learning CTF` · image `src/images/Thumbnail.jpg` · link `https://github.com/MakiseKurisuX/CTF-Crisis` · tech logos: Python, scikit-learn, Flask, Docker
+- [ ] **PROJ-03** **(ADDED 2026-12-16 at the owner's request; text from the resume.)** Shown first. title `Pokémon VGC Self-Play Agent` · description `Built a self-play RL agent for competitive Pokémon doubles (VGC) that reached top 10 on Showdown's Bo3 ladder.` · image `src/images/PokemonChampions.webp` (official Pokémon Champions logo, owner's choice) · no link, by the owner's decision · tech: Python, PyTorch, Rust
 
 ---
 

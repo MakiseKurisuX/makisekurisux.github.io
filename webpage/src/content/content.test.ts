@@ -73,9 +73,13 @@ test('experience', () => {
 
 test('projects', () => {
   expect(C.PROJECTS_HEADING).toBe(spans('PROJ-00')[0]);
-  ['PROJ-01', 'PROJ-02'].forEach((id, i) => {
+  expect(C.PROJECTS.map((p) => p.id)).toEqual(['PROJ-03', 'PROJ-01', 'PROJ-02']);
+  const bot = C.PROJECTS[0];
+  expect([bot.title, bot.description, bot.link, bot.imageAlt]).toEqual([...spans('PROJ-03').slice(0, 2), undefined, spans('PROJ-03')[0]]);
+  for (const t of bot.tech) { expect(lines[lineOf('PROJ-03')]).toContain(t); expect(C.TECH_LOGOS).toHaveProperty([t]); }
+  ['PROJ-01', 'PROJ-02'].forEach((id) => {
     const s = spans(id);
-    const p = C.PROJECTS[i];
+    const p = C.PROJECTS.find((x) => x.id === id)!;
     expect([p.title, p.description, p.link, p.imageAlt]).toEqual([s[0], s[1], s[3], s[0]]);
     for (const t of p.tech) { expect(lines[lineOf(id)]).toContain(t); expect(C.TECH_LOGOS).toHaveProperty([t]); }
   });

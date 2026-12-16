@@ -5,6 +5,7 @@ export * from './Slab/Slab';
 export * from './Button/Button';
 export * from './InkLink/InkLink';
 export * from './Chip/Chip';
+export * from './Bubble/Bubble';
 export * from './ImageFrame/ImageFrame';
 export * from './Icon/Icon';
 export * from './SocialLinks/SocialLinks';

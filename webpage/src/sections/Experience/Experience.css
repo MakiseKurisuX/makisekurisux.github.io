@@ -28,18 +28,18 @@
 }
 
 /* ---------------------------------------------------------------- title */
-.sec-work__title { margin-bottom: clamp(56px, 7vw, 112px); }
+.sec-work__title { margin-bottom: clamp(52px, 6vw, 92px); }
 
 /* ---------------------------------------------------------------- the line */
 .sec-work__line {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 1120px;
+  max-width: 1160px;
 }
 .sec-work__stop {
   position: relative;
-  padding: 0 0 clamp(64px, 9vw, 136px) calc(var(--trk) + var(--trk-gap));
+  padding: 0 0 clamp(52px, 6.4vw, 96px) calc(var(--trk) + var(--trk-gap));
   --mk-y: calc(var(--co) * 0.5);
 }
 .sec-work__stop:last-child { padding-bottom: 28px; }
@@ -141,26 +141,22 @@
   box-shadow: var(--off-l) var(--off-l) 0 var(--title-slab);
 }
 
-/* ---------------------------------------------------------------- role and dates */
+/* ---------------------------------------------------------------- role (a speech bubble off the sign) and dates */
 .sec-work__meta {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 18px;
 }
 .sec-work__meta p { margin: 0; }
-.sec-work__role > span {
-  display: inline;
-  padding: 0.22em 0.55em 0.26em;
-  line-height: 1.75;
-  background: var(--title-slab);
-  color: var(--title-text);
+.sec-work .sec-work__role {
+  --b-tail: 26px;
+  padding: 0.5em 1.1em 0.52em 1em;
   font-size: var(--fs-lead);
-  font-weight: var(--fw-heavy);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  line-height: 1.2;
 }
+.sec-work .sec-work__role .et-bubble__tail { bottom: 18%; }
 .sec-work__when > span {
   display: inline-block;
   padding: 0.16em 0.5em 0.1em 0.45em;
@@ -176,7 +172,7 @@
 }
 
 /* ---------------------------------------------------------------- bullets panel (plain, upright) */
-.sec-work__panel { max-width: 46rem; }
+.sec-work__panel { max-width: 48rem; }
 .sec-work__bullets { list-style: none; margin: 0; padding: 0; }
 .sec-work__bullets > li {
   position: relative;
@@ -214,7 +210,7 @@
   .sec-work__line { padding-right: 0; margin-left: max(0px, calc(88px - var(--gutter))); }
   .sec-work__stop {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
     grid-template-rows: auto auto 1fr;
     grid-template-areas: "co panel" "meta panel" ". panel";
     column-gap: clamp(28px, 3vw, 48px);
@@ -233,10 +229,16 @@
 
 /* ---------------------------------------------------------------- phones */
 @media (max-width: 600px) {
-  .sec-work__stop { padding-bottom: 56px; }
+  .sec-work { --trk: 14px; --trk-gap: 10px; --co: clamp(36px, 10.4vw, 44px); }
+  .sec-work__stop--t1 { --co: clamp(42px, 12.2vw, 52px); }
+  .sec-work__stop--t3 { --co: clamp(32px, 9.4vw, 40px); }
+  .sec-work__stop { padding-bottom: 40px; }
   .sec-work__parent { font-size: 0.5em; }
-  .sec-work__bullets > li { padding-left: 18px; }
-  .sec-work .et-slab { padding: 18px 16px 20px; }
+  .sec-work__meta { margin-bottom: 14px; }
+  .sec-work__bullets > li { padding-left: 16px; line-height: 1.42; margin-bottom: 0.5em; }
+  .sec-work__bullets > li::before { top: 0.48em; width: 8px; height: 8px; }
+  .sec-work__tech { margin-top: 14px; gap: 8px 10px; }
+  .sec-work .et-slab { padding: 16px 14px 18px; }
 }
 
 /* ---------------------------------------------------------------- signature motion
@@ -273,3 +275,112 @@
 @keyframes sec-work-hot { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes sec-work-ignite { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sec-work-pan { from { translate: 0 0; } to { translate: -12% 0; } }
+
+/* ---------------------------------------------------------------- the train
+   A five-car train on the near track, behind the platform screen doors. With scroll timelines it runs
+   right to left along the track as the section scrolls (stepped, so it reads drawn, not tweened); the
+   still frame (reduced motion, no timeline support) has it standing at the platform. Decorative only. */
+.sec-work__train { translate: -2050px 0; }
+@supports (animation-timeline: view()) {
+  [data-motion="full"] .sec-work__train {
+    animation-name: sec-work-train;
+    animation-timing-function: steps(160, end);
+    animation-fill-mode: both;
+    animation-duration: auto;
+    animation-timeline: --et-frame;
+    animation-range: cover 0% cover 100%;
+  }
+}
+@keyframes sec-work-train { from { translate: 0 0; } to { translate: -5200px 0; } }
+
+/* ---------------------------------------------------------------- arrivals (one shot per stop)
+   As a stop rises into view its station sign arrives three ways in turn (swing down, slide in along
+   the cant, stamp), the sleeper marker fires with a spark, the role bubble pops, and the bullets
+   panel lands on the counter-beat. Transforms only; everything is in place and readable throughout. */
+.sec-work__spark {
+  position: absolute;
+  left: calc(var(--trk) / 2 - 36px);
+  top: calc(var(--mk-y) - 36px);
+  width: 72px;
+  height: 72px;
+  opacity: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(var(--c-accent) 0 9deg, transparent 9deg 36deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 38%, #000 39% 70%, transparent 71%);
+  mask: radial-gradient(circle, transparent 0 38%, #000 39% 70%, transparent 71%);
+}
+[data-motion="full"] .sec-work__stop[data-arrive] .sec-work__company {
+  animation-duration: 480ms;
+  animation-fill-mode: backwards;
+}
+[data-motion="full"] .sec-work__stop--swing[data-arrive] .sec-work__company { animation-name: sec-work-swing; }
+[data-motion="full"] .sec-work__stop--slide[data-arrive] .sec-work__company { animation-name: sec-work-slide; }
+[data-motion="full"] .sec-work__stop--stamp[data-arrive] .sec-work__company { animation-name: sec-work-stamp; }
+[data-motion="full"] .sec-work__stop[data-arrive] .sec-work__marker {
+  transform-origin: 0 50%;
+  animation-name: sec-work-fire;
+  animation-duration: 300ms;
+  animation-delay: 150ms;
+  animation-fill-mode: backwards;
+}
+[data-motion="full"] .sec-work__stop[data-arrive] .sec-work__spark {
+  animation-name: sec-work-spark;
+  animation-duration: 360ms;
+  animation-delay: 200ms;
+  animation-timing-function: steps(4, end);
+  animation-fill-mode: both;
+}
+[data-motion="full"] .sec-work__panel[data-arrive] {
+  animation-name: sec-work-counter-up;
+  animation-duration: 440ms;
+  animation-fill-mode: backwards;
+}
+[data-motion="full"] .sec-work__stop--slide .sec-work__panel[data-arrive] { animation-name: sec-work-counter-left; }
+[data-motion="full"] .sec-work__stop--stamp .sec-work__panel[data-arrive] { animation-name: sec-work-counter-right; }
+@media (min-width: 1024px) {
+  /* side by side, the panel waits for the sign to land: the counter-beat */
+  [data-motion="full"] .sec-work__panel[data-arrive] { animation-delay: 210ms; }
+}
+
+/* sign swings down off its hinge */
+@keyframes sec-work-swing {
+  0% { rotate: -13deg; translate: 0 -0.45em; animation-timing-function: var(--ease-snap); }
+  46% { rotate: 2.4deg; translate: 0 0.05em; animation-timing-function: var(--ease-settle); }
+  100% { rotate: 0deg; translate: 0 0; }
+}
+/* sign slides in along the platform, overshoots, settles */
+@keyframes sec-work-slide {
+  0% { translate: 2.2em 0; animation-timing-function: var(--ease-snap); }
+  44% { translate: -0.14em 0; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 0; }
+}
+/* sign stamps down from the camera */
+@keyframes sec-work-stamp {
+  0% { scale: 1.42; animation-timing-function: var(--ease-snap); }
+  42% { scale: 0.95; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1; }
+}
+@keyframes sec-work-fire {
+  0% { scale: 0 1; animation-timing-function: var(--ease-snap); }
+  55% { scale: 1.28 1; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1 1; }
+}
+@keyframes sec-work-spark {
+  0% { opacity: 1; scale: 0.3; }
+  100% { opacity: 0; scale: 1.5; }
+}
+@keyframes sec-work-counter-up {
+  0% { translate: 0 30px; rotate: -1deg; animation-timing-function: var(--ease-snap); }
+  50% { translate: 0 -4px; rotate: 0.3deg; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@keyframes sec-work-counter-left {
+  0% { translate: -36px 0; animation-timing-function: var(--ease-snap); }
+  50% { translate: 5px 0; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 0; }
+}
+@keyframes sec-work-counter-right {
+  0% { translate: 36px 0; rotate: 1.2deg; animation-timing-function: var(--ease-snap); }
+  50% { translate: -5px 0; rotate: -0.3deg; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 0; rotate: 0deg; }
+}

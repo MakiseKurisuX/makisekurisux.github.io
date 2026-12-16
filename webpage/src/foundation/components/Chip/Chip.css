@@ -23,3 +23,7 @@
 .et-chip--paper { --chip-bg: var(--c-text); --chip-fg: var(--c-surface); --chip-edge: transparent; }
 .et-chip--accent { --chip-bg: var(--c-accent); --chip-fg: var(--c-on-accent); --chip-edge: transparent; }
 .et-chip--ink { --chip-bg: var(--c-surface); }
+
+/* hover: the tag lifts off the page and its hard shadow drops further (transform only; it keeps its box) */
+.et-chip { transition: transform var(--dur-snap) var(--ease-settle), box-shadow 0s linear var(--dur-anticipate); }
+.et-chip:hover { transform: skewX(var(--skew-btn)) translate(-2px, -3px); box-shadow: inset 0 0 0 1.5px var(--chip-edge), 5px 6px 0 var(--c-accent); }

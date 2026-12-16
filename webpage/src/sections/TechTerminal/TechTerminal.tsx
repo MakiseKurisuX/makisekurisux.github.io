@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { TECH_HEADING, TECH_STACK } from '../../content';
 import { SectionFrame, TitleCard, SceneLayer, SceneArt } from '../../foundation';
 import { ceilingPlate, deckPlate, pillarRimLeft, pillarRimRight, hoseReel, letterboxPlate } from './scene';
@@ -23,7 +23,28 @@ const backdrop = (
   </>
 );
 
+/** Marks the boards the first time they are well on screen; CSS flicks the items in from that, like a menu
+ *  list being drawn. Items are in place and readable before, during and after. */
+function useBoardsEnter() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.setAttribute('data-enter', '');
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.3, rootMargin: '0px 0px -8% 0px' });
+    root.querySelectorAll('.sec-tech__board').forEach((b) => io.observe(b));
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
+
 export function TechTerminal() {
+  const boardsRef = useBoardsEnter();
   // the dead tubes catch, once, the first time someone runs a command
   const [lit, setLit] = useState(false);
   const onFirstUse = useCallback(() => setLit(true), []);
@@ -31,12 +52,12 @@ export function TechTerminal() {
     <SectionFrame shot="voiddeck" className={'sec-tech' + (lit ? ' sec-tech--lit' : '')} labelledBy="tech-title" backdrop={backdrop}>
       <div className="sec-tech__grid">
         <TitleCard id="tech-title" className="sec-tech__title">{TECH_HEADING}</TitleCard>
-        <div className="sec-tech__boards">
+        <div className="sec-tech__boards" ref={boardsRef}>
           {TECH_STACK.map((cat, i) => (
             <div key={cat.title} className={`sec-tech__board sec-tech__board--${i + 1}`}>
               <h3 className="sec-tech__label" id={`tech-cat-${i + 1}`}><span>{cat.title}</span></h3>
               <ul className="sec-tech__items" aria-labelledby={`tech-cat-${i + 1}`}>
-                {cat.items.map((it) => <li key={it}>{it}</li>)}
+                {cat.items.map((it, n) => <li key={it} style={{ '--n': n } as CSSProperties}><span>{it}</span></li>)}
               </ul>
             </div>
           ))}

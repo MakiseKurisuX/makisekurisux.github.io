@@ -1,6 +1,8 @@
 /* Interests section styles (prefix: .sec-interests). Owned by the Interests section builder.
-   The overpass: story on an opaque slab at left, the articles as hard strips at right, the bridge's
-   roof and rail framing the junction far below in the gap between them. */
+   The overpass at night: the VGC story told as a chat thread in bubbles at left, the articles answering
+   as reply bubbles at right, the bridge's roof and rail framing the junction far below between them.
+   The scenery lives: traffic crosses and drives away under the bridge, windows switch, a shop sign
+   flickers, the cables move in the wind. */
 
 .sec-interests {
   --pdist: 9vh;
@@ -27,26 +29,27 @@
 .sec-interests__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: clamp(56px, 8vw, 88px);
+  row-gap: clamp(48px, 7vw, 80px);
 }
 @media (min-width: 1024px) {
   .sec-interests__grid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: clamp(40px, 6vw, 112px);
+    column-gap: clamp(40px, 5vw, 96px);
     align-items: end;
   }
-  /* the right column starts low: the junction and its signal show above it */
+  /* the right column starts low: the junction and its signal show above it, and the replies read
+     as answering the end of the thread */
   .sec-interests__articles { padding-top: clamp(120px, 12vw, 180px); }
 }
 @media (min-width: 601px) and (max-width: 1023px) {
-  .sec-interests__story { max-width: 640px; }
-  .sec-interests__articles { width: min(100%, 540px); justify-self: end; }
+  .sec-interests__story { max-width: 680px; }
+  .sec-interests__articles { width: min(100%, 560px); justify-self: end; }
 }
 
-/* ---- the story ---- */
+/* ---- the story: heading and logo, then the thread ---- */
 .sec-interests__story {
   position: relative;
-  max-width: 700px;
+  max-width: 740px;
 }
 .sec-interests__head {
   position: relative;
@@ -56,45 +59,42 @@
   justify-content: space-between;
   gap: var(--sp-4);
 }
-.sec-interests__vgc { margin: 0 0 -0.38em 12px; }
-.sec-interests__slab {
-  --cut: polygon(0 34px, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%);
-  position: relative;
-  isolation: isolate;
-  padding: clamp(58px, 6vw, 74px) clamp(22px, 3.4vw, 44px) clamp(28px, 3vw, 40px) calc(clamp(22px, 3.4vw, 44px) + var(--ink-slab));
-  color: var(--c-text);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-}
-.sec-interests__slab::before,
-.sec-interests__slab::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  clip-path: var(--cut);
-  pointer-events: none;
-}
-/* cold rim keyline down the left edge, then the opaque surface */
-.sec-interests__slab::before {
-  z-index: -1;
-  background: linear-gradient(90deg, var(--c-rim) 0 var(--ink-slab), var(--c-surface) var(--ink-slab));
-}
-.sec-interests__slab::after {
-  z-index: -2;
-  background: var(--c-accent);
-  transform: translate(var(--off-l), var(--off-l));
-}
-.sec-interests__slab p { margin: 0; max-width: var(--measure); }
-.sec-interests__slab p + p { margin-top: 1em; }
+.sec-interests__vgc { margin: 0 0 var(--sp-4) 12px; }
 
-/* the logo: a canted paper insert hanging over the slab's top-right corner */
+/* a chat thread: two paper bubbles, the second a continuation (no tail), set in from the first */
+.sec-interests__thread {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-4);
+  margin-top: var(--sp-2);
+}
+.sec-interests .sec-interests__say {
+  font-size: clamp(1.1875rem, 1.3vw, 1.3125rem);
+  line-height: 1.5;
+}
+.sec-interests .sec-interests__say--1,
+.sec-interests .sec-interests__say--2 {
+  max-width: min(100% - var(--b-tail), 36em);
+  padding: 1em 1.6em 1.05em 1.35em;
+}
+.sec-interests .sec-interests__say--1 { --b-tail: 30px; }
+.sec-interests .sec-interests__say--1 .et-bubble__tail { bottom: auto; top: 22px; }
+.sec-interests .sec-interests__say--2 {
+  margin-left: calc(30px + clamp(14px, 4vw, 52px));
+  max-width: min(100% - 30px - clamp(14px, 4vw, 52px), 36em);
+}
+
+/* the logo: a canted paper insert hanging off the head, over the thread's first bubble */
 .sec-interests__logo {
   position: relative;
   flex: none;
   z-index: 2;
-  width: clamp(118px, 13vw, 184px);
+  --logo-w: clamp(118px, 13vw, 184px);
+  width: var(--logo-w);
   aspect-ratio: 1 / 1;
-  margin: 0 clamp(-12px, -1vw, 0px) -44px 0;
+  /* clear of the thread below, rays included: no text sits under the plate */
+  margin: 0 clamp(4px, 1vw, 16px) calc(var(--logo-w) * 0.2 + 8px) 0;
   isolation: isolate;
   transform: rotate(var(--cant-counter));
 }
@@ -105,6 +105,16 @@
   z-index: -1;
   background: var(--c-accent);
   transform: translate(var(--off-m), var(--off-m));
+}
+/* a burst of hard rays the plate lands on */
+.sec-interests__burst {
+  position: absolute;
+  inset: -20%;
+  z-index: -2;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 4deg, var(--c-accent) 0 8deg, transparent 8deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 0 69.5%, transparent 70%);
+  mask: radial-gradient(circle, #000 0 69.5%, transparent 70%);
 }
 .sec-interests__logo-paper {
   display: block;
@@ -123,139 +133,198 @@
 }
 .sec-interests__logo img { opacity: 0; }
 .sec-interests__logo.is-loaded img { opacity: 1; }
-[data-motion="full"] .sec-interests__logo.is-loaded img { animation: sec-interests-cut 260ms steps(2, end); }
-@keyframes sec-interests-cut { 0% { opacity: 0; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
 .sec-interests__logo-fallback {
   background: repeating-linear-gradient(-60deg, var(--sc-deep) 0 6px, var(--sc-mid) 6px 9px), var(--sc-mid);
 }
+/* the "!" that pops off the plate once it has landed */
+.sec-interests .sec-interests__bang {
+  position: absolute;
+  z-index: 3;
+  top: -22px;
+  right: -30px;
+  --b-tail: 22px;
+  font-size: 1.25rem;
+  transform: rotate(calc(var(--cant-counter) * -2));
+}
 
-/* ---- the articles ---- */
+/* the signature entrance: thrown in spinning, slams down with an overshoot, then the rays burst out
+   behind it. Uniform scale and rotation only. Plays once, on first sight; the plate is in place before
+   and after. */
+[data-motion="full"] .sec-interests__logo[data-pop] {
+  animation-name: sec-interests-throw;
+  animation-duration: 640ms;
+  animation-fill-mode: backwards;
+}
+[data-motion="full"] .sec-interests__logo[data-pop] .sec-interests__burst {
+  animation-name: sec-interests-burst;
+  animation-duration: 420ms;
+  animation-delay: 330ms;
+  animation-fill-mode: backwards;
+}
+@keyframes sec-interests-throw {
+  0% { translate: 0 0; rotate: 0deg; scale: 1; animation-timing-function: var(--ease-anticipate); }
+  12% { translate: 6px 8px; rotate: 6deg; scale: 0.94; animation-timing-function: steps(1, end); }
+  13% { translate: 180px -220px; rotate: -300deg; scale: 0.4; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  58% { translate: 0 0; rotate: 9deg; scale: 1.1; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+@keyframes sec-interests-burst {
+  0% { scale: 0; rotate: -50deg; animation-timing-function: var(--ease-snap); }
+  55% { scale: 1.14; rotate: 4deg; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1; rotate: 0deg; }
+}
+[data-motion="full"] .sec-interests__logo.is-loaded img { animation: sec-interests-cut 260ms steps(2, end); }
+@keyframes sec-interests-cut { 0% { opacity: 0; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+/* ---- the articles: a hot bubble, then the two replies ---- */
 .sec-interests__articles {
   position: relative;
   isolation: isolate;
 }
 .sec-interests__articles-title { margin: 0 0 var(--sp-5) 6px; }
-.sec-interests__intro {
-  margin: 0 0 var(--sp-6);
-  max-width: 46ch;
-  font-size: var(--fs-body);
-  line-height: 1.5;
-}
-/* the intro sits on an ink strip, like a cut-in subtitle */
-.sec-interests__intro > span {
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  padding: 0.22em 0.55em 0.28em;
-  background: var(--title-slab);
-  color: var(--title-text);
+.sec-interests .sec-interests__say--intro {
+  --b-tail: 26px;
+  max-width: min(100% - 26px, 30em);
+  margin-bottom: var(--sp-6);
+  padding: 0.85em 1.45em 0.9em 1.25em;
 }
 .sec-interests__links {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 4px;
+  padding: 0;
   display: grid;
+  justify-items: end;
   gap: var(--sp-5);
 }
-.sec-interests__links li:nth-child(2) { margin-left: clamp(12px, 2vw, 28px); }
+.sec-interests__reply-item { max-width: 100%; }
+.sec-interests__reply-item:nth-child(2) { margin-right: clamp(10px, 2vw, 28px); }
 
-/* a strip: skewed ink slab with a hard accent shadow; hover = anticipation, snap, settle, and the accent wipes in */
-.sec-interests__strip {
+/* a reply: the whole bubble is the link. Ink bubble with a hard accent shadow; hover/focus = anticipation
+   (pull back), snap (dash forward past the mark, speed lines out behind), settle; the bubble cuts to hot.
+   Press: it drops onto its shadow. */
+.sec-interests__reply {
   position: relative;
-  isolation: isolate;
   display: block;
-  overflow: hidden;
-  color: var(--title-text);
-  background: var(--title-slab);
+  color: inherit;
   text-decoration: none;
-  transform: skewX(var(--skew-btn));
-  box-shadow: var(--off-m) var(--off-m) 0 var(--c-accent);
+  -webkit-tap-highlight-color: transparent;
 }
-/* cold rim along the left edge, the accent fill waiting (scaled to zero) underneath the label */
-.sec-interests__strip::before,
-.sec-interests__strip::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  pointer-events: none;
+.sec-interests__reply:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 6px; }
+.sec-interests .sec-interests__reply-bubble {
+  --b-tail: 28px;
+  filter: drop-shadow(var(--off-m) var(--off-m) 0 var(--c-accent));
 }
-.sec-interests__strip::before {
-  left: 0;
-  width: var(--ink-heavy);
-  background: var(--c-rim);
-  z-index: 1;
-}
-.sec-interests__strip::after {
-  left: 0;
-  right: 0;
-  z-index: -1;
-  background: var(--c-accent);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: transform var(--dur-snap) var(--ease-snap) var(--dur-anticipate);
-}
-.sec-interests__strip-face {
+.sec-interests__reply-bubble .et-bubble__text {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--sp-4);
-  min-height: 68px;
-  padding: 14px 24px 14px 30px;
-  transform: skewX(calc(var(--skew-btn) * -1));
-  font-weight: var(--fw-heavy);
-  font-size: var(--fs-lead);
-  line-height: 1.3;
+  min-height: 1.6em;
 }
-.sec-interests__strip-icon {
+.sec-interests__reply-label { line-height: 1.3; }
+.sec-interests__reply-icon {
   flex: none;
   transition: transform var(--dur-snap) var(--ease-snap) var(--dur-anticipate);
 }
-
-.sec-interests__strip:hover,
-.sec-interests__strip:focus-visible {
-  color: var(--c-on-accent);
-  box-shadow: var(--off-m) var(--off-m) 0 var(--title-slab);
-  /* the label flips colour on the snap frame: a cut, not a fade */
-  transition: color 0s linear calc(var(--dur-anticipate) + 40ms), box-shadow 0s linear calc(var(--dur-anticipate) + 40ms);
+/* speed lines that streak out behind the bubble on the dash */
+.sec-interests__reply::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 46px;
+  height: 26px;
+  margin: -13px 6px 0 0;
+  background: repeating-linear-gradient(180deg, var(--c-accent) 0 3px, transparent 3px 9px);
+  clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  pointer-events: none;
+  transition: transform var(--dur-snap) var(--ease-snap);
 }
-.sec-interests__strip:hover::after,
-.sec-interests__strip:focus-visible::after { transform: scaleX(1); }
-.sec-interests__strip:hover .sec-interests__strip-icon,
-.sec-interests__strip:focus-visible .sec-interests__strip-icon { transform: translate(4px, -4px); }
-.sec-interests__strip:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 4px; }
-
-[data-motion="full"] .sec-interests__strip:hover,
-[data-motion="full"] .sec-interests__strip:focus-visible { animation: sec-interests-dash 400ms linear forwards; }
-[data-motion="reduce"] .sec-interests__strip:hover,
-[data-motion="reduce"] .sec-interests__strip:focus-visible { transform: skewX(var(--skew-btn)) translateX(6px); }
-.sec-interests__strip:active {
-  animation: none !important;
-  transform: skewX(var(--skew-btn)) translate(5px, 5px);
-  box-shadow: 1px 1px 0 var(--title-slab);
+.sec-interests__reply:hover .sec-interests__reply-bubble,
+.sec-interests__reply:focus-visible .sec-interests__reply-bubble {
+  --b-fill: var(--c-accent);
+  --b-line: #05060f;
+  --b-text: var(--c-on-accent);
+  filter: drop-shadow(var(--off-m) var(--off-m) 0 var(--title-text));
 }
-/* anticipation 0-30% (pull back), snap 30-50% (overshoot), settle 50-100% */
+.sec-interests__reply:hover .sec-interests__reply-icon,
+.sec-interests__reply:focus-visible .sec-interests__reply-icon { transform: translate(4px, -4px); }
+.sec-interests__reply:hover::before,
+.sec-interests__reply:focus-visible::before {
+  transform: scaleX(1);
+  transition-delay: var(--dur-anticipate);
+}
+[data-motion="full"] .sec-interests__reply:hover,
+[data-motion="full"] .sec-interests__reply:focus-visible {
+  animation-name: sec-interests-dash;
+  animation-duration: 420ms;
+  animation-fill-mode: forwards;
+}
+[data-motion="reduce"] .sec-interests__reply:hover,
+[data-motion="reduce"] .sec-interests__reply:focus-visible { translate: -6px 0; }
+.sec-interests__reply:active { animation: none !important; translate: 3px 4px; }
+.sec-interests__reply:active .sec-interests__reply-bubble { filter: drop-shadow(1px 1px 0 var(--title-text)); }
+/* anticipation 0-24% (pull back toward the tail), snap 24-50% (dash out past the mark), settle */
 @keyframes sec-interests-dash {
-  0% { transform: skewX(var(--skew-btn)) translateX(0); animation-timing-function: var(--ease-anticipate); }
-  22% { transform: skewX(var(--skew-btn)) translateX(-8px); animation-timing-function: var(--ease-snap); }
-  50% { transform: skewX(var(--skew-btn)) translateX(14px); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
-  100% { transform: skewX(var(--skew-btn)) translateX(8px); }
+  0% { translate: 0 0; rotate: 0deg; animation-timing-function: var(--ease-anticipate); }
+  24% { translate: 8px 2px; rotate: 1deg; animation-timing-function: var(--ease-snap); }
+  50% { translate: -16px -3px; rotate: -1.5deg; animation-timing-function: var(--ease-settle); }
+  100% { translate: -9px -2px; rotate: -0.5deg; }
 }
 
-/* ---- the one looping move: traffic crossing the junction far below, on twos; paused offscreen ---- */
-.sec-interests__car { transform-box: view-box; }
+/* ---- living scenery (six slow loops at most, all paused offscreen, none under reduced motion) ---- */
+.sec-interests__car,
+.sec-interests__away,
+.sec-interests__cables { transform-box: view-box; }
+/* traffic crossing the junction far below, on twos */
 [data-motion="full"] .sec-interests__car--1 { animation: sec-interests-car-r 4.2s steps(42, end) infinite; }
 [data-motion="full"] .sec-interests__car--2 { animation: sec-interests-car-l 5.6s steps(56, end) infinite 1.3s; }
-[data-offscreen] .sec-interests__car { animation-play-state: paused; }
 @keyframes sec-interests-car-r { from { transform: translateX(-760px); } to { transform: translateX(1300px); } }
 @keyframes sec-interests-car-l { from { transform: translateX(400px); } to { transform: translateX(-1600px); } }
+/* a car driving away from under the bridge into the vanishing point, tail lights trailing on the wet road */
+.sec-interests__away { transform-origin: 880px 484px; }
+[data-motion="full"] .sec-interests__away { animation: sec-interests-away 4.8s steps(40, end) infinite 0.6s; }
+@keyframes sec-interests-away {
+  0% { transform: scale(1); }
+  70% { transform: scale(0.06); }
+  100% { transform: scale(0); }
+}
+/* windows in the skyline switch on and off */
+[data-motion="full"] .sec-interests__wins { animation: sec-interests-wins 13s steps(1, end) infinite; }
+@keyframes sec-interests-wins { 0%, 54% { opacity: 1; } 55%, 100% { opacity: 0; } }
+/* the void-deck lightbox: lit, then a failing tube flickers (at most 1.5 flashes a second), then dark */
+[data-motion="full"] .sec-interests__sign { animation: sec-interests-flicker 7s steps(1, end) infinite; }
+@keyframes sec-interests-flicker {
+  0%, 59% { opacity: 1; }
+  60% { opacity: 0; }
+  64% { opacity: 1; }
+  70% { opacity: 0.25; }
+  76%, 91% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+/* cables moving in the wind */
+.sec-interests__cables { transform-origin: 800px 0; }
+[data-motion="full"] .sec-interests__cables { animation: sec-interests-sway 5.5s ease-in-out infinite alternate; }
+@keyframes sec-interests-sway { from { transform: translateY(-2px) rotate(-0.3deg); } to { transform: translateY(3px) rotate(0.35deg); } }
+[data-offscreen] .sec-interests__car,
+[data-offscreen] .sec-interests__away,
+[data-offscreen] .sec-interests__wins,
+[data-offscreen] .sec-interests__sign,
+[data-offscreen] .sec-interests__cables { animation-play-state: paused; }
 
 /* ---- phones ---- */
 @media (max-width: 600px) {
   .sec-interests__title { font-size: clamp(46px, 15vw, 64px); }
   .sec-interests__title { margin-bottom: 96px; }
   .sec-interests__vgc { margin-left: 4px; font-size: clamp(30px, 9.4vw, 40px); }
-  .sec-interests__logo { width: 92px; margin-right: -4px; margin-bottom: -36px; }
-  .sec-interests__slab { padding-top: 52px; }
-  .sec-interests__strip-face { font-size: 1rem; padding: 12px 18px 12px 24px; min-height: 60px; }
-  .sec-interests__links li:nth-child(2) { margin-left: 8px; }
+  .sec-interests__logo { --logo-w: 84px; margin-right: 10px; }
+  .sec-interests .sec-interests__bang { top: -18px; right: -22px; font-size: 1rem; }
+  .sec-interests .sec-interests__say { font-size: 1.125rem; }
+  .sec-interests .sec-interests__say--1 { --b-tail: 20px; padding: 0.95em 1.15em 1em 1em; }
+  .sec-interests .sec-interests__say--2 { margin-left: 28px; max-width: calc(100% - 28px); padding: 0.95em 1.15em 1em 1em; }
+  .sec-interests .sec-interests__say--intro { --b-tail: 20px; }
+  .sec-interests .sec-interests__reply-bubble { --b-tail: 20px; font-size: 1.0625rem; }
+  .sec-interests__reply-item:nth-child(2) { margin-right: 6px; }
+  .sec-interests__reply::before { display: none; }
 }

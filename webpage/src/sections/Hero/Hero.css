@@ -1,6 +1,7 @@
 /* ===== Hero: the street shot ===== */
 .hero {
   --pdist: 12vh;
+  /* hero-local signal "walk" light: the scene palette has no green (requested as a shared --sc-go token) */
   position: relative;
   isolation: isolate;
   /* a little taller than the screen, so the first scene cut only peeks in at the bottom edge */
@@ -57,70 +58,237 @@
 [data-opening="play"] .hero__cam,
 [data-opening="play"] .hero__rig { will-change: transform; }
 
+/* ink slashes for the opening's cuts: a blade with a cold edge and a hot edge, drawn across and gone */
+.hero__slash {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  height: 15%;
+  top: 40%;
+  background: var(--c-ink);
+  box-shadow: 0 -5px 0 var(--c-rim), 0 7px 0 var(--c-accent);
+  transform: rotate(-17deg) scale(0, 1);
+  transform-origin: 0 50%;
+}
+.hero__slash--b { top: 50%; height: 11%; transform: rotate(11deg) scale(0, 1); transform-origin: 100% 50%; }
+
+/* ---- live pieces: small svgs placed in set units over each plate (see heroScene.ts / HeroLife.tsx) ---- */
+.hero__life {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--stage-d) * -1);
+  width: calc(100% + var(--stage-d));
+  container-type: size;
+  pointer-events: none;
+}
+.hero__life > svg {
+  --s: max(100cqw / 1600, 100cqh / 1000);
+  position: absolute;
+  left: calc(50cqw + (var(--x) - 800) * var(--s));
+  top: calc(50cqh + (var(--y) - 500) * var(--s));
+  width: calc(var(--w) * var(--s));
+  height: calc(var(--h) * var(--s));
+  max-width: none;
+  overflow: visible;
+}
+@supports not (width: 1cqw) { .hero__life { display: none; } }
+.hero-go { fill: var(--sc-go); }
+.hero-go-stop { stop-color: var(--sc-glow-go); }
+
+/* still frame (reduced motion, and the state every loop returns to): train parked mid-crossing,
+   signal on red, two flats lit, no glint */
+.hero-train { transform: translate(191.718%, -67.935%); }
+.hero-sig--go, .hero-sig--walk { opacity: 0; }
+.hero-flat--1, .hero-flat--3 { opacity: 0; }
+.hero-glint { opacity: 0; }
+.hero-wash { transform-origin: var(--ox) var(--oy); }
+[data-theme="morning"] .hero-flat,
+[data-theme="morning"] .hero-flats-dark { display: none; }
+
+[data-motion="full"] .hero-train {
+  animation-name: hero-train;
+  animation-duration: 17s;
+  animation-delay: 2.4s;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes hero-train {
+  /* percentages of its own box, not container units: this way the browser can run it off the main thread */
+  0% { transform: translate(0%, 0%); animation-timing-function: cubic-bezier(0.3, 0, 0.7, 1); }
+  34%, 100% { transform: translate(306.748%, -108.696%); }
+}
+
+/* laundry in the wind: each pole's washing sways from the pole, out of step with its neighbours */
+.hero { --sway: 4; }
+[data-theme="morning"] .hero { --sway: 6.5; }
+[data-motion="full"] .hero-wash {
+  animation-name: hero-sway;
+  animation-duration: 3.4s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+[data-motion="full"] .hero-wash--1 { animation-duration: 4.1s; animation-delay: -1.3s; }
+[data-motion="full"] .hero-wash--2 { animation-duration: 3.7s; animation-delay: -2.2s; }
+[data-motion="full"] .hero-wash--3 { animation-duration: 4.5s; animation-delay: -0.6s; }
+[data-motion="full"] .hero-wash--4 { animation-duration: 3.2s; animation-delay: -1.9s; }
+[data-motion="full"] .hero-wash--5 { animation-duration: 3.9s; animation-delay: -2.8s; }
+@keyframes hero-sway {
+  0%, 100% { transform: skewX(calc(var(--sway) * -0.35deg)); }
+  30% { transform: skewX(calc(var(--sway) * 1deg)) scaleY(0.97); }
+  48% { transform: skewX(calc(var(--sway) * 0.55deg)); }
+  64% { transform: skewX(calc(var(--sway) * 0.85deg)) scaleY(0.98); }
+}
+
+/* flats switching their lights on and off (night): hard cuts, long gaps */
+[data-motion="full"] .hero-flat {
+  animation-name: hero-flat-on;
+  animation-iteration-count: infinite;
+  animation-timing-function: steps(1, end);
+}
+[data-motion="full"] .hero-flat--0 { animation-name: hero-flat-off; animation-duration: 13s; animation-delay: 3s; }
+[data-motion="full"] .hero-flat--1 { animation-duration: 9s; animation-delay: 1.5s; }
+[data-motion="full"] .hero-flat--2 { animation-name: hero-flat-off; animation-duration: 17s; animation-delay: 6s; }
+[data-motion="full"] .hero-flat--3 { animation-duration: 11s; animation-delay: 4.5s; }
+@keyframes hero-flat-on { 0% { opacity: 0; } 30% { opacity: 1; } 78%, 100% { opacity: 0; } }
+@keyframes hero-flat-off { 0% { opacity: 1; } 40% { opacity: 0; } 70%, 100% { opacity: 1; } }
+
+/* the crossing signal: red for ten seconds, the walking figure for six; the light pool and its reflection follow */
+[data-motion="full"] .hero-sig {
+  animation-duration: 16s;
+  animation-delay: 3s;
+  animation-iteration-count: infinite;
+  animation-timing-function: steps(1, end);
+  animation-fill-mode: both;
+}
+[data-motion="full"] .hero-sig--stop { animation-name: hero-sig-off; }
+[data-motion="full"] .hero-sig--go,
+[data-motion="full"] .hero-sig--walk { animation-name: hero-sig-on; }
+@keyframes hero-sig-off { 0% { opacity: 1; } 62% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes hero-sig-on { 0% { opacity: 0; } 62% { opacity: 1; } 100% { opacity: 1; } }
+
+/* the lamp's pool breathes, with one short sag per cycle (night only: the lamp is off in the morning) */
+[data-motion="full"][data-theme="night"] .hero-lampglow {
+  animation-name: hero-breathe;
+  animation-duration: 6.5s;
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+}
+@keyframes hero-breathe {
+  0%, 100% { opacity: 0.8; }
+  45% { opacity: 1; }
+  70% { opacity: 0.94; }
+  71% { opacity: 0.62; }
+  73% { opacity: 0.94; }
+}
+
+/* morning: a glint of low sun runs along the wet fascia of the viaduct */
+[data-motion="full"][data-theme="morning"] .hero-glint {
+  animation-name: hero-glint;
+  animation-duration: 9s;
+  animation-delay: 2s;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes hero-glint {
+  0% { transform: translate(0%, 0%); opacity: 0; animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+  3% { opacity: 1; }
+  26% { opacity: 1; }
+  30%, 100% { transform: translate(500.000%, -276.786%); opacity: 0; }
+}
+
+.hero[data-offscreen] .hero__life > svg { animation-play-state: paused; }
+
 /* ---- content grid ---- */
 .hero__content {
+  --av: clamp(132px, min(12.5vw, 20vh), 196px);   /* the sender's portrait */
+  --gap: clamp(18px, 1.8vw, 28px);
   position: relative;
   z-index: var(--z-content);
   flex: 1;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: clamp(124px, 15.5vh, 180px) var(--gutter) calc(clamp(48px, 7vh, 96px) + 9vw);
+  padding: clamp(100px, 12.5vh, 160px) var(--gutter) calc(clamp(48px, 7vh, 96px) + 9vw);
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: var(--av) minmax(0, 1fr);
   grid-template-areas:
-    "title title"
-    "lines avatar"
-    "card  card";
+    "title  title"
+    "sender lines"
+    "card   card";
   align-content: center;
   align-items: start;
-  column-gap: clamp(28px, 3.4vw, 56px);
+  column-gap: var(--gap);
 }
 
 /* title: the one title card that smashes in. Width is capped so the canted right end clears the nav. */
 .hero__title {
   grid-area: title;
   justify-self: start;
-  margin: 0 0 clamp(26px, 4vh, 44px) -0.1em;
-  font-size: clamp(76px, min(11vw, 18.5vh), 172px);
+  margin: 0 0 clamp(20px, 3.4vh, 40px) -0.1em;
+  font-size: clamp(76px, min(10vw, 15.6vh), 168px);
   white-space: nowrap;
 }
-.hero__title .et-title__word { margin-bottom: 0; }
+.hero__title .et-title__word { margin-bottom: 0; font-kerning: none; }
 .hero__title .et-title__word--2 { margin-left: 0.04em; }
+.hero__ch { display: inline-block; }
+.hero__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-/* the four statements: each on its own ink strip, stepped like cut-in subtitles; the last is the accent beat */
+/* ---- the thread: the sender, the jagged wire, the bubbles ---- */
+.hero__sender {
+  grid-area: sender;
+  position: relative;
+  align-self: start;
+  width: var(--av);
+  margin-top: 2px;
+}
+.hero__avatar { width: 100%; transform: rotate(var(--cant)); }
+/* the sender's reaction mark, pinned to the portrait's corner */
+.hero__react {
+  position: absolute;
+  top: -20px;
+  right: -16px;
+  z-index: 1;
+  font-size: 17px;
+  rotate: 8deg;
+}
+
 .hero__lines {
+  --b-tail: 30px;
   grid-area: lines;
   list-style: none;
-  margin: 0 0 clamp(22px, 3.4vh, 34px);
+  margin: 0 0 clamp(18px, 3vh, 34px);
   padding: 0;
-  font-weight: 650;
-  font-size: var(--fs-lead);
-  line-height: 1.2;
 }
-.hero__line { margin: 0 0 6px; }
-.hero__line:nth-child(even) { margin-left: 1.1em; }
-.hero__line > span {
-  display: inline-block;
-  padding: 0.3em 0.6em 0.34em;
-  background: var(--title-slab);
-  color: var(--title-text);
+.hero__line {
+  font-size: clamp(1.1875rem, min(1.45vw, 2.5vh), 1.375rem);
+  line-height: 1.22;
+  padding: 0.5em 1.25em 0.54em 1.1em;
+  margin-bottom: 7px;
 }
-.hero__line--4 > span {
-  background: var(--c-accent);
-  color: var(--c-on-accent);
-  box-shadow: 5px 5px 0 var(--title-slab);
-}
+.hero__line:nth-child(even) { margin-left: calc(var(--b-tail) + 1.5em); }
+.hero__line:last-child { margin-bottom: 0; }
 
-/* avatar: canted insert panel beside the statements, never touching the card */
-.hero__avatar {
-  grid-area: avatar;
-  align-self: start;
-  justify-self: start;
-  width: clamp(112px, 10.5vw, 158px);
-  margin-top: 4px;
-  transform: rotate(var(--cant));
+.hero__wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
+.hero__wire-under { fill: var(--title-text); }
+.hero__wire-core { fill: var(--c-ink); }
 
 /* the card: a deliberate cut slab. Rising top edge on the house cant, chamfered tail,
    hard accent shadow following the cut, a cold rim along the top edge and an accent tab. */
@@ -130,8 +298,8 @@
   position: relative;
   isolation: isolate;
   justify-self: start;
-  width: min(100%, 610px);
-  padding: 48px clamp(22px, 3vw, 40px) 28px clamp(22px, 3vw, 40px);
+  width: min(100%, 640px);
+  padding: 44px clamp(22px, 3vw, 40px) 26px clamp(22px, 3vw, 40px);
   color: var(--c-text);
 }
 .hero__card::before,
@@ -146,7 +314,7 @@
   z-index: -1;
   /* cold rim along the rising top edge, then the surface */
   background:
-    linear-gradient(-2.8deg, transparent calc(100% - 36px), var(--c-rim) calc(100% - 36px), var(--c-rim) calc(100% - 31px), transparent calc(100% - 31px)) top / 100% 100% no-repeat,
+    linear-gradient(-2.5deg, transparent calc(100% - 36px), var(--c-rim) calc(100% - 36px), var(--c-rim) calc(100% - 31px), transparent calc(100% - 31px)) top / 100% 100% no-repeat,
     var(--c-surface);
 }
 .hero__card::after {
@@ -159,29 +327,70 @@
   content: "";
   position: absolute;
   left: clamp(22px, 3vw, 40px);
-  top: 22px;
+  top: 20px;
   width: 58px;
   height: 14px;
   background: var(--c-accent);
   transform: skewX(var(--skew-btn)) rotate(var(--cant));
 }
 .hero__bio {
-  max-width: 50ch;
-  margin: 0 0 12px;
+  max-width: 54ch;
+  margin: 0 0 10px;
   color: var(--c-text-mute);
+  line-height: 1.45;
 }
-.hero__reach { margin: 0 0 22px; color: var(--c-text-mute); }
+.hero__reach { margin: 0 0 20px; color: var(--c-text-mute); }
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 30px;
+  gap: 14px 30px;
 }
 
+/* ---- interaction: anticipation, snap, settle ---- */
+.hero__mail,
+.hero__cta { position: relative; display: inline-block; }
+/* resume: a jagged cold burst punches out behind the button on hover/focus; the whole thing dips on press */
+.hero__cta { isolation: isolate; }
+.hero__cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -16px -22px -18px -26px;
+  background: var(--c-rim);
+  clip-path: polygon(0 38%, 12% 30%, 6% 6%, 26% 22%, 38% 0, 48% 20%, 66% 4%, 70% 24%, 92% 10%, 86% 34%, 100% 46%, 88% 58%, 98% 84%, 74% 74%, 64% 100%, 52% 78%, 32% 96%, 30% 74%, 6% 88%, 14% 62%);
+  scale: 0;
+  pointer-events: none;
+}
+[data-motion="full"] .hero__cta:hover::before,
+[data-motion="full"] .hero__cta:focus-within::before { animation: hero-burst 380ms forwards; }
+@keyframes hero-burst {
+  0% { scale: 0; rotate: -10deg; animation-timing-function: var(--ease-snap); }
+  45% { scale: 1.12; rotate: 4deg; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1; rotate: 0deg; }
+}
+[data-motion="full"] .hero__cta:active { scale: 0.96; transition: scale 60ms linear; }
+
+/* email and social links hop when pointed at or focused */
+[data-motion="full"] .hero__mail:hover,
+[data-motion="full"] .hero__mail:focus-within,
+[data-motion="full"] .hero__social li:hover,
+[data-motion="full"] .hero__social li:focus-within { animation: hero-hop 380ms forwards; }
+[data-motion="full"] .hero__mail:active,
+[data-motion="full"] .hero__social li:active { animation: none; translate: 0 2px; }
+@keyframes hero-hop {
+  0% { translate: 0 0; animation-timing-function: var(--ease-anticipate); }
+  25% { translate: 0 2px; scale: 1.02 0.96; animation-timing-function: var(--ease-snap); }
+  55% { translate: 0 -5px; scale: 0.99 1.03; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 -2px; scale: 1 1; }
+}
+
+/* scroll-down arrow: in the first screen's lower-right corner */
 .hero__down {
   position: absolute;
   right: var(--gutter);
-  bottom: calc(clamp(24px, 4vh, 40px) + 9vw);
+  top: calc(100vh - 52px - clamp(18px, 3.2vh, 34px));
+  top: calc(100svh - 52px - clamp(18px, 3.2vh, 34px));
   display: grid;
   place-items: center;
   width: 52px;
@@ -192,7 +401,17 @@
   transform: skewX(var(--skew-btn));
 }
 .hero__down .et-icon { transform: skewX(calc(var(--skew-btn) * -1)); }
-[data-motion="full"] .hero__down:hover .et-icon { animation: hero-nudge 420ms forwards; }
+[data-motion="full"] .hero__down:hover,
+[data-motion="full"] .hero__down:focus-visible { animation: hero-down-punch 360ms forwards; }
+[data-motion="full"] .hero__down:hover .et-icon,
+[data-motion="full"] .hero__down:focus-visible .et-icon { animation: hero-nudge 420ms forwards; }
+.hero__down:active { animation: none !important; translate: 3px 3px; box-shadow: 1px 1px 0 var(--c-accent); }
+@keyframes hero-down-punch {
+  0% { box-shadow: 4px 4px 0 var(--c-accent); translate: 0 0; animation-timing-function: var(--ease-anticipate); }
+  30% { box-shadow: 2px 2px 0 var(--c-accent); translate: 2px 2px; animation-timing-function: var(--ease-snap); }
+  60% { box-shadow: 9px 9px 0 var(--c-accent); translate: -3px -3px; animation-timing-function: var(--ease-settle); }
+  100% { box-shadow: 7px 7px 0 var(--c-accent); translate: -2px -2px; }
+}
 @keyframes hero-nudge {
   0% { transform: skewX(12deg) translateY(0); animation-timing-function: var(--ease-anticipate); }
   30% { transform: skewX(12deg) translateY(-5px); animation-timing-function: var(--ease-snap); }
@@ -200,60 +419,63 @@
   100% { transform: skewX(12deg) translateY(3px); }
 }
 
-/* opening skip control */
+/* opening skip control: above the scroll-down arrow, clear of the copy column */
 .hero__skip {
   position: fixed;
   z-index: var(--z-skip);
-  right: clamp(16px, 4vw, 48px);
-  bottom: calc(clamp(24px, 4vh, 40px) + 72px); /* above the scroll-down arrow */
+  right: calc(max(0px, (100vw - 1440px) / 2) + var(--gutter));
+  bottom: calc(52px + clamp(18px, 3.2vh, 34px) + 16px);
   min-height: 44px;
   padding: 12px 18px;
-  font: 700 0.875rem/1 var(--font-body);
+  font: 400 1rem/1 var(--font-body);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--title-text);
   background: var(--title-slab);
   border: 2px solid var(--c-accent);
+  box-shadow: 4px 4px 0 var(--c-accent);
+  transform: skewX(var(--skew-btn));
+  cursor: pointer;
 }
+.hero__skip:hover,
+.hero__skip:focus-visible { background: var(--c-accent); color: var(--c-on-accent); box-shadow: 4px 4px 0 var(--title-slab); }
+.hero__skip:active { translate: 3px 3px; box-shadow: 1px 1px 0 var(--title-slab); }
 
 /* ---- tablet ---- */
 @media (max-width: 1023px) {
-  .hero__content { padding-top: clamp(120px, 15vh, 170px); }
-  .hero__title { font-size: clamp(76px, 13.6vw, 140px); }
-  .hero__card { width: min(100%, 548px); }
+  .hero__content { padding-top: clamp(110px, 13vh, 160px); --av: clamp(124px, 17vw, 168px); }
+  .hero__title { font-size: clamp(76px, 12.6vw, 132px); }
 }
 
-/* ---- phones: stacked title with the avatar beside the second word; card right after the statements ---- */
+/* ---- phones: stacked title with the sender beside it; the thread hangs from the sender down the right ---- */
 @media (max-width: 600px) {
   .hero { --pdist: 8vh; }
   .hero__content {
-    padding: 74px 18px 28px;
-    grid-template-columns: minmax(0, 1fr) auto;
+    --av: clamp(92px, 29vw, 124px);
+    padding: 66px 16px 28px;
+    grid-template-columns: minmax(0, 1fr) var(--av);
     grid-template-areas:
-      "title avatar"
+      "title sender"
       "lines lines"
       "card  card";
     align-content: start;
-    column-gap: 12px;
+    column-gap: 10px;
   }
   .hero__title {
-    font-size: clamp(66px, 23vw, 96px);
-    margin: 4px 0 18px -0.06em;
+    font-size: clamp(58px, 20.5vw, 88px);
+    margin: 4px 0 14px -0.06em;
     white-space: normal;
   }
   .hero__title .et-title__word { display: table; }
   .hero__title .et-title__word--2 { margin: 0.06em 0 0 0.42em; }
-  .hero__avatar {
-    width: clamp(84px, 27vw, 112px);
-    align-self: end;
-    margin: 0 4px 22px 0;
-  }
-  .hero__lines { font-size: 0.9688rem; margin-bottom: 16px; }
-  .hero__line { margin-bottom: 4px; }
-  .hero__line > span { padding: 0.28em 0.55em 0.3em; }
+  .hero__sender { margin: 2px 4px 0 0; width: auto; }
+  .hero__react { right: auto; left: -18px; top: -12px; font-size: 15px; rotate: -8deg; }
+  .hero__lines { --b-tail: 22px; margin-bottom: 14px; display: flex; flex-direction: column; align-items: flex-end; }
+  .hero__line { font-size: 1.125rem; padding: 0.46em 0.95em 0.5em 0.9em; margin-bottom: 6px; }
+  .hero__line:nth-child(even) { margin-left: 0; margin-right: calc(var(--b-tail) + 1.1em); }
   .hero__card {
     --card-clip: polygon(0 18px, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%);
-    padding: 34px 18px 20px;
+    padding: 32px 16px 18px;
     width: calc(100% - 8px);
   }
   .hero__card::before {
@@ -261,13 +483,21 @@
       linear-gradient(-2.6deg, transparent calc(100% - 22px), var(--c-rim) calc(100% - 22px), var(--c-rim) calc(100% - 18px), transparent calc(100% - 18px)) top / 100% 100% no-repeat,
       var(--c-surface);
   }
-  .hero__card > .hero__bio::before { top: 12px; left: 18px; width: 42px; height: 10px; }
-  .hero__bio { font-size: 0.9375rem; line-height: 1.5; margin-bottom: 8px; }
-  .hero__reach { font-size: 0.9375rem; line-height: 1.5; margin-bottom: 14px; }
-  .hero__actions { gap: 10px 18px; }
-  .hero__actions .et-btn__face { min-height: 46px; padding: 12px 20px; }
+  .hero__card > .hero__bio::before { top: 12px; left: 16px; width: 42px; height: 10px; }
+  .hero__bio { font-size: 1.0625rem; line-height: 1.42; margin-bottom: 8px; }
+  .hero__reach { font-size: 1.0625rem; line-height: 1.42; margin-bottom: 14px; }
+  .hero__actions { gap: 8px 18px; }
   .hero__social { gap: 0 18px; }
-  /* opening skip: the empty corner right of the first name, so it never covers text or links */
-  .hero__skip { top: 50px; right: 8px; bottom: auto; padding: 10px 12px; font-size: 13px; }
-  .hero__down { position: relative; right: auto; bottom: auto; margin: 22px 0 0 auto; grid-column: 1 / -1; justify-self: end; width: 46px; height: 46px; }
+  /* opening skip: a sticker on the sender's portrait (an image, not text or a control); the column
+     below it is the thread and the corner left of it is the name, so this is the one free spot */
+  .hero__skip {
+    position: absolute;
+    top: calc(66px + var(--av-h) - 52px);
+    right: 14px;
+    bottom: auto;
+    padding: 10px 12px;
+    font-size: 0.9375rem;
+  }
+  .hero { --av-h: calc(clamp(92px, 29vw, 124px) * 1.25); }
+  .hero__down { position: relative; right: auto; top: auto; margin: 22px 0 0 auto; grid-column: 1 / -1; justify-self: end; width: 46px; height: 46px; }
 }

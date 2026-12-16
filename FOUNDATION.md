@@ -227,3 +227,12 @@ Reduced motion: `<html data-motion="reduce">` (set before first paint). Base CSS
 - Skip link → `#main`. Hash deep links `#introduction #work #projects #interests` work on load and skip the opening.
 - `public/index.html`: head metadata exactly per CONTENT.md, self-hosted fonts (OFL licences in `public/fonts/`), boot script for theme/motion/opening (no flash), noscript. `public/404.html` redirects to `/`.
 - Icons: `favicon.ico` (16/32/48), `logo192.png` (ET mark), `logo512.png` (OG/Twitter/manifest; hero art + "Ervin Tan" + "Software Engineer"), all generated from this site's own art.
+
+## Round 2 additions
+
+- **Body face:** Do Hyeon (SIL OFL), self-hosted and extended with é, É, dashes, ellipsis and a longer comma (see `public/fonts/OFL-DoHyeon.txt`). One weight only: stress with colour or size. This replaces Inter everywhere above.
+- **`Bubble` / `BubbleMark`:** chat bubbles. Text must be existing content from `src/content`; marks (dots, !, ?, ♪) are decorative. They pop once on first sight and are always readable.
+- **Hero title:** built by hand with the TitleCard classes so each letter can animate; a visually hidden span carries the name.
+- **Projects:** a project without a `link` renders as a plain article; add `link` in `src/content/projects.ts` and the card becomes a link. The first entry is the headline panel.
+- **Ambient loops:** transform/opacity only, at most about six per section, paused off screen, absent under reduced motion.
+- **Signal green:** `--sc-go`, `--sc-glow-go`.

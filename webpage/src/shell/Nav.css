@@ -43,18 +43,75 @@
   transform: scaleX(0);
   transform-origin: left;
 }
+/* the active item is marked by the jagged selector behind it (below); the old underline stays for the
+   no-JS case, where the selector is never placed */
 .et-nav__link[aria-current="true"]::after { transform: scaleX(1); }
-[data-motion="full"] .et-nav__link:hover::after { animation: et-nav-wipe 300ms forwards; }
+.et-nav__bar:has(.et-nav__sel[data-on]) .et-nav__link[aria-current="true"]::after { transform: scaleX(0); }
+.et-nav__bar:has(.et-nav__sel[data-on]) .et-nav__link[aria-current="true"] { color: var(--c-on-accent); }
+/* the label turns ink as the selector lands on it (delay), and back to paper the moment it leaves (no delay) */
+[data-motion="full"] .et-nav__link[aria-current="true"] { transition: color 0s linear var(--dur-snap), translate var(--dur-snap) var(--ease-snap); }
+[data-motion="full"] .et-nav__link:not([aria-current="true"]):hover::after { animation: et-nav-wipe 220ms forwards; }
 [data-motion="reduce"] .et-nav__link:hover::after { transform: scaleX(1); }
 /* anticipation (a hold), snap past the end, settle back */
 @keyframes et-nav-wipe {
-  0%, 25% { transform: scaleX(0); animation-timing-function: var(--ease-snap); }
-  65% { transform: scaleX(1.12); animation-timing-function: var(--ease-settle); }
+  0%, 22% { transform: scaleX(0); animation-timing-function: var(--ease-snap); }
+  60% { transform: scaleX(1.14); animation-timing-function: var(--ease-settle); }
   100% { transform: scaleX(1); }
 }
+/* hover: the label leans into the cursor; press: it stamps down */
+[data-motion="full"] .et-nav__link { transition: translate var(--dur-snap) var(--ease-snap); }
+[data-motion="full"] .et-nav__link:hover { translate: 0 -2px; }
+[data-motion] .et-nav__link:active { translate: 1px 2px; scale: 0.95; transition: none; }
 .et-nav__link:focus-visible { outline-color: var(--c-rim); outline-offset: 2px; }
 [data-theme="morning"] .et-nav__link:focus-visible,
 [data-theme="morning"] .et-nav__theme:focus-visible { outline-color: #ffb27a; }
+
+/* ---- the selector: a jagged hot slab behind the active label, like a menu cursor. It jumps between items
+        (travel overshoots and settles, the slab squashes on take-off and stretches on landing). Transforms
+        only; it is 100px wide and scaled to the label, so nothing in the bar ever reflows. ---- */
+.et-nav__bar { position: relative; }
+.et-nav__sel {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100px;
+  height: 30px;
+  margin-top: -15px;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  translate: var(--sel-x, 0) 0;
+  scale: var(--sel-w, 1) 0;
+}
+.et-nav__sel[data-on] { scale: var(--sel-w, 1) 1; }
+.et-nav__sel::before,
+.et-nav__sel::after { content: ""; position: absolute; inset: 0; }
+/* jagged ends: a torn left edge and a hard arrow on the right */
+.et-nav__sel::before {
+  background: var(--c-accent);
+  clip-path: polygon(6% 0, 92% 0, 100% 50%, 92% 100%, 0 100%, 4% 78%, 0 62%, 5% 44%, 1% 24%);
+}
+/* a paper sliver under the slab: the selector's hard shadow, cut on the same shape */
+.et-nav__sel::after {
+  z-index: -1;
+  background: #f4f0e6;
+  translate: 3px 3px;
+  clip-path: polygon(6% 0, 92% 0, 100% 50%, 92% 100%, 0 100%, 4% 78%, 0 62%, 5% 44%, 1% 24%);
+}
+[data-motion="full"] .et-nav__sel[data-ready] { transition: translate var(--dur-settle) var(--ease-settle), scale var(--dur-snap) var(--ease-snap); }
+[data-motion="full"] .et-nav__sel[data-jump="a"]::before,
+[data-motion="full"] .et-nav__sel[data-jump="a"]::after { animation: et-nav-jump-a 320ms both; }
+[data-motion="full"] .et-nav__sel[data-jump="b"]::before,
+[data-motion="full"] .et-nav__sel[data-jump="b"]::after { animation: et-nav-jump-b 320ms both; }
+@keyframes et-nav-jump-a {
+  0% { scale: 0.7 1.3; animation-timing-function: var(--ease-snap); }
+  45% { scale: 1.08 0.82; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1 1; }
+}
+@keyframes et-nav-jump-b {
+  0% { scale: 0.7 1.3; animation-timing-function: var(--ease-snap); }
+  45% { scale: 1.08 0.82; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1 1; }
+}
 
 .et-nav__theme {
   display: grid;
@@ -65,15 +122,24 @@
   background: transparent;
   color: inherit;
 }
-.et-nav__theme .et-icon { transition: transform var(--dur-settle) var(--ease-settle); }
-.et-nav__theme:hover .et-icon { transform: rotate(-20deg) scale(1.12); }
+.et-nav__theme .et-icon { transition: transform var(--dur-snap) var(--ease-settle); }
+.et-nav__theme:hover .et-icon { transform: rotate(-24deg) scale(1.18); }
 .et-nav__theme:hover { color: var(--c-accent); }
+.et-nav__theme:active .et-icon { transform: rotate(-24deg) scale(0.82); transition: none; }
+/* on a relight, the new icon spins in: wind back, snap round past upright, settle */
+[data-motion="full"] .et-nav__theme[data-spun] .et-icon { animation: et-nav-spin 380ms both; }
+@keyframes et-nav-spin {
+  0% { rotate: 70deg; scale: 0.4; animation-timing-function: var(--ease-snap); }
+  45% { rotate: -16deg; scale: 1.2; animation-timing-function: var(--ease-settle); }
+  100% { rotate: 0deg; scale: 1; }
+}
 
 @media (max-width: 600px) {
   .et-nav { padding: 0; }
   .et-nav__bar { flex: 1; justify-content: space-between; padding: 0 2px 0 12px; box-shadow: 0 4px 0 var(--c-accent); }
   .et-nav__list { flex: 1; justify-content: space-between; gap: 6px; }
   .et-nav__link { font-size: 11.5px; letter-spacing: 0.06em; }
+  .et-nav__sel { height: 26px; margin-top: -13px; }
 }
 @media (max-width: 350px) {
   .et-nav__link { font-size: 10.5px; letter-spacing: 0.02em; }

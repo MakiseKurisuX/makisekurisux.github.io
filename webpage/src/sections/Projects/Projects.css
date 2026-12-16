@@ -1,7 +1,8 @@
 /* Projects section styles (prefix: .sec-projects). Owned by the Projects section builder.
-   Two splash panels face off across the car-park roof on opposing cants. Each panel is one link.
-   Signature move (hover / keyboard focus / press): anticipation (pull back) -> snap (lunge toward the
-   rival panel, image frame kicks out, speed lines) -> settle (held "raised" pose, longer hard shadow). */
+   The headline project takes the top of the roof as one big "challenger" panel: it slashes in, slams down and its
+   logo lands with an impact, once, on first sight. The other two panels face off below it on opposing cants; each is
+   one link, with anticipation -> snap -> settle on hover, focus and press. The roof itself breathes: beacons blink,
+   drips fall and ripple the puddles, the lamp pools pulse and low cloud drifts. */
 
 .sec-projects { --pdist: 14vh; }
 
@@ -16,7 +17,7 @@
   align-items: start;
 }
 
-/* ------------------------------------------------------------------ an item and its panel */
+/* ================================================================== shared panel parts */
 .sec-projects__item {
   /* per-item geometry; the frame size drives the break-out clearance above the panel */
   --tilt: var(--cant-soft);
@@ -65,6 +66,7 @@
   --clip: polygon(58px 0, 100% 0, 100% 100%, 0 100%, 0 58px);
 }
 .sec-projects__panel:focus-visible { outline-offset: 8px; }
+.sec-projects__panel.is-static { cursor: auto; }
 
 /* the slab: opaque surface with a cold rim on the top edge, and a hard accent shadow in the same cut */
 .sec-projects__slab { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
@@ -110,10 +112,9 @@
   height: auto;
   max-width: none;
 }
-/* the thumbnail's own content runs to its edges: a square frame, nothing clipped */
 .sec-projects__panel--wide .sec-projects__shot img { aspect-ratio: 4 / 3; }
 
-/* "opens elsewhere" marker on the inner top corner */
+/* "opens elsewhere" marker on the inner top corner (links only) */
 .sec-projects__go {
   position: absolute;
   z-index: 2;
@@ -133,28 +134,24 @@
 .sec-projects__body { display: block; position: relative; z-index: 1; }
 
 .sec-projects__title {
-  margin: 0 0 clamp(10px, 1.2vw, 16px);
+  margin: 0 0 clamp(12px, 1.4vw, 18px);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(42px, 5.3vw, 84px);
-  line-height: 0.9;
+  line-height: 0.98;
   letter-spacing: var(--track-display);
   text-transform: uppercase;
   color: var(--c-text);
   text-shadow: 0.05em 0.05em 0 var(--c-accent);
   overflow-wrap: break-word;
 }
-.sec-projects__desc {
-  margin: 0;
-  max-width: var(--measure);
-  font-size: var(--fs-lead);
-  font-weight: 560;
-  line-height: 1.45;
-  color: var(--c-text);
-}
+.sec-projects__word { white-space: nowrap; }
+/* the description speaks from the panel in a bubble */
+.sec-projects__desc { margin-top: 4px; font-size: var(--fs-lead); line-height: 1.3; }
+.sec-projects__item--b .sec-projects__desc { margin-left: auto; }
 .sec-projects__tech {
   list-style: none;
-  margin: clamp(16px, 1.8vw, 22px) 0 0;
+  margin: clamp(18px, 2vw, 24px) 0 0;
   padding: 0 0 0 6px;
   display: flex;
   flex-wrap: wrap;
@@ -185,36 +182,285 @@
   transform-origin: 0 50%;
 }
 
-/* ------------------------------------------------------------------ the signature move */
-@media (hover: hover) {
-  [data-motion="full"] .sec-projects__panel:hover { animation: sec-projects-lunge 480ms linear both; }
-  [data-motion="full"] .sec-projects__panel:hover .sec-projects__slab::after { animation: sec-projects-shadow 480ms linear both; }
-  [data-motion="full"] .sec-projects__panel:hover .sec-projects__shot { animation: sec-projects-kick 500ms linear 30ms both; }
-  [data-motion="full"] .sec-projects__panel:hover .sec-projects__lines { animation: sec-projects-lines 480ms linear both; }
-  [data-motion="full"] .sec-projects__panel:hover .sec-projects__go { animation: sec-projects-go 480ms linear both; }
+/* ================================================================== the headline: a challenger panel */
+.sec-projects__item--lead {
+  --tilt: calc(var(--cant-soft) * 0.7);
+  --logo-w: min(720px, clamp(260px, 38vw, 600px));
+  --logo-h: calc(var(--logo-w) * 376 / 720);
+  --logo-up: 0.5;                  /* share of the logo above the panel's top edge */
+  --logo-over: calc(var(--logo-w) * 0.28); /* how far it hangs past the panel's right edge */
+  --logo-tilt: 3deg;
+  --slam: 90px;                    /* how far back the panel is pulled before it slams in */
+  grid-column: 1 / -1;
+  z-index: 2;
+  margin-top: calc(var(--logo-h) * var(--logo-up) + clamp(36px, 4vw, 64px));
+  width: calc(min(100%, 1180px) - var(--logo-over));
 }
-[data-motion="full"] .sec-projects__panel:focus-visible { animation: sec-projects-lunge 480ms linear both; }
-[data-motion="full"] .sec-projects__panel:focus-visible .sec-projects__slab::after { animation: sec-projects-shadow 480ms linear both; }
-[data-motion="full"] .sec-projects__panel:focus-visible .sec-projects__shot { animation: sec-projects-kick 500ms linear 30ms both; }
-[data-motion="full"] .sec-projects__panel:focus-visible .sec-projects__lines { animation: sec-projects-lines 480ms linear both; }
-[data-motion="full"] .sec-projects__panel:focus-visible .sec-projects__go { animation: sec-projects-go 480ms linear both; }
+.sec-projects__panel--lead {
+  --clip: polygon(0 0, calc(100% - 46px) 0, 100% 46px, 100% 100%, 74px 100%, 0 calc(100% - 74px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--logo-w) - var(--logo-over));
+  grid-template-areas:
+    "title logo"
+    "desc  desc"
+    "tech  tech";
+  align-items: start;
+  column-gap: clamp(16px, 2vw, 32px);
+  padding: clamp(30px, 3.4vw, 52px) clamp(24px, 3.6vw, 60px) clamp(40px, 4vw, 60px);
+  color: var(--title-text);
+}
+.sec-projects__panel--lead .sec-projects__body { display: contents; }
+/* always the dark slab (both lighting states): the paper bubble and the logo read against it */
+.sec-projects__panel--lead .sec-projects__slab::before {
+  background:
+    linear-gradient(var(--title-keyline) 0 5px, transparent 5px),
+    repeating-linear-gradient(-6deg, transparent 0 34px, rgb(255 255 255 / 0.04) 34px 36px),
+    var(--title-slab);
+}
+.sec-projects__panel--lead .sec-projects__slab::after { transform: translate(var(--off-xl), var(--off-xl)); }
+
+/* hazard band across the top edge: the warning before the challenger lands */
+.sec-projects__hazard {
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  left: clamp(18px, 3vw, 48px);
+  width: clamp(120px, 26%, 320px);
+  height: 18px;
+  background: repeating-linear-gradient(-60deg, var(--c-accent) 0 12px, var(--title-slab) 12px 24px);
+  box-shadow: 0 0 0 3px var(--title-slab);
+  transform: skewX(var(--skew-btn));
+  transform-origin: 0 50%;
+}
+
+.sec-projects__panel--lead .sec-projects__title {
+  grid-area: title;
+  align-self: end;
+  font-size: clamp(46px, 5vw, 76px);
+  line-height: 0.88;
+  color: var(--title-text);
+  text-wrap: balance;
+}
+
+/* the logo: whole, undistorted, never above its native size, breaking out of the top-right corner */
+.sec-projects__logo {
+  grid-area: logo;
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: var(--logo-w);
+  margin-top: calc(var(--logo-h) * var(--logo-up) * -1 - clamp(30px, 3.4vw, 52px));
+  margin-right: calc(var(--logo-over) * -1 - clamp(24px, 3.6vw, 60px));
+  justify-self: end;
+  rotate: var(--logo-tilt);
+}
+.sec-projects__logo img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 720px;
+}
+/* a fixed ink star plate behind the logo, so its outline holds against sky, slab and lamp alike */
+.sec-projects__logo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4% -3%;
+  background: var(--title-slab);
+  clip-path: polygon(50% 0, 58% 14%, 78% 4%, 76% 20%, 100% 22%, 88% 38%, 100% 54%, 86% 62%, 96% 84%, 74% 80%, 66% 100%, 52% 86%, 36% 100%, 30% 82%, 6% 90%, 14% 68%, 0 54%, 12% 42%, 2% 20%, 24% 20%, 22% 2%, 40% 14%);
+}
+.sec-projects__logo::after {   /* the same star, offset, as the hot hard shadow */
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -4% -3%;
+  background: var(--c-accent);
+  clip-path: polygon(50% 0, 58% 14%, 78% 4%, 76% 20%, 100% 22%, 88% 38%, 100% 54%, 86% 62%, 96% 84%, 74% 80%, 66% 100%, 52% 86%, 36% 100%, 30% 82%, 6% 90%, 14% 68%, 0 54%, 12% 42%, 2% 20%, 24% 20%, 22% 2%, 40% 14%);
+  translate: var(--off-l) var(--off-l);
+}
+/* the impact flash when the logo lands (decorative; only visible during the entrance) */
+.sec-projects__impact {
+  position: absolute;
+  z-index: -3;
+  inset: -22% -14%;
+  background: var(--title-text);
+  clip-path: polygon(50% 0, 55% 36%, 76% 8%, 64% 40%, 100% 30%, 68% 52%, 98% 74%, 62% 62%, 70% 100%, 50% 66%, 30% 100%, 38% 62%, 2% 76%, 32% 52%, 0 28%, 36% 40%, 24% 6%, 45% 36%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sec-projects__panel--lead .sec-projects__desc {
+  grid-area: desc;
+  margin-top: clamp(14px, 1.6vw, 22px);
+  max-width: min(calc(100% - var(--b-tail)), 34em);
+  font-size: clamp(1.25rem, 1.75vw, 1.625rem);
+  line-height: 1.32;
+}
+.sec-projects__panel--lead .sec-projects__tech { grid-area: tech; }
+/* if the headline ever gets a link, its marker sits in the bottom corner, clear of the logo */
+.sec-projects__panel--lead .sec-projects__go { top: auto; bottom: clamp(22px, 2.6vw, 40px); right: clamp(24px, 3.6vw, 60px); }
+
+/* the wordless "!" that pops beside the logo */
+.sec-projects__bang {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--logo-h) * var(--logo-up) * -1 + 4px);
+  right: calc(var(--logo-w) - var(--logo-over) + clamp(4px, 1vw, 20px));
+  rotate: -10deg;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+/* entrance-only decoration behind the panel: speed lines and the slash */
+.sec-projects__speed,
+.sec-projects__slash {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.sec-projects__speed {
+  z-index: -1;
+  top: -14%;
+  bottom: -14%;
+  left: 0;
+  right: 12%;
+  background: repeating-linear-gradient(180deg, transparent 0 22px, var(--c-rim) 22px 25px, transparent 25px 46px, var(--title-text) 46px 48px);
+  clip-path: polygon(0 20%, 100% 0, 100% 100%, 0 80%);
+}
+.sec-projects__slash {
+  z-index: 4;
+  top: 48%;
+  left: -2%;
+  width: 104%;
+  height: clamp(18px, 2.4vw, 34px);
+  background: var(--c-accent);
+  box-shadow: 0 0 0 4px var(--title-slab);
+  rotate: var(--cant);
+  transform-origin: 0 50%;
+}
+
+/* ================================================================== the entrance (once, on first sight) */
+/* slash 0-420ms; panel slams 60-620ms; logo drops in 300ms and lands at ~540ms with a flash and a jolt */
+[data-motion="full"] .sec-projects__item--lead[data-entered] {
+  animation-name: sec-projects-slam, sec-projects-jolt;
+  animation-duration: 560ms, 240ms;
+  animation-delay: 60ms, 540ms;
+  animation-timing-function: linear, linear;
+  animation-fill-mode: backwards, none;
+}
+[data-motion="full"] .sec-projects__item--lead[data-entered] .sec-projects__slash {
+  animation-name: sec-projects-slash;
+  animation-duration: 440ms;
+  animation-timing-function: linear;
+}
+[data-motion="full"] .sec-projects__item--lead[data-entered] .sec-projects__speed {
+  animation-name: sec-projects-speed;
+  animation-duration: 620ms;
+  animation-timing-function: linear;
+}
+[data-motion="full"] .sec-projects__item--lead[data-entered] .sec-projects__logo {
+  animation-name: sec-projects-land;
+  animation-duration: 560ms;
+  animation-delay: 300ms;
+  animation-timing-function: linear;
+  animation-fill-mode: backwards;
+}
+[data-motion="full"] .sec-projects__item--lead[data-entered] .sec-projects__impact {
+  animation-name: sec-projects-impact;
+  animation-duration: 420ms;
+  animation-delay: 520ms;
+  animation-timing-function: var(--ease-snap);
+}
+[data-motion="full"] .sec-projects__item--lead[data-entered] .sec-projects__hazard {
+  animation-name: sec-projects-hazard;
+  animation-duration: 380ms;
+  animation-delay: 140ms;
+  animation-timing-function: linear;
+  animation-fill-mode: backwards;
+}
+
+@keyframes sec-projects-slash {
+  0% { opacity: 1; scale: 0 1; translate: 0 0; animation-timing-function: var(--ease-snap); }
+  30% { opacity: 1; scale: 1 1; translate: 0 0; animation-timing-function: var(--ease-anticipate); }
+  70% { opacity: 1; scale: 1 0.25; translate: 6% 0; }
+  71%, 100% { opacity: 0; scale: 1 0.25; translate: 6% 0; }
+}
+@keyframes sec-projects-speed {
+  0% { opacity: 0; translate: -12% 0; }
+  8% { opacity: 0.85; }
+  70% { opacity: 0.85; translate: 6% 0; }
+  71%, 100% { opacity: 0; translate: 6% 0; }
+}
+/* anticipation (sheared, pulled back) -> snap past the mark -> settle */
+@keyframes sec-projects-slam {
+  0% { transform: translateX(calc(var(--slam) * -1)) skewX(14deg); animation-timing-function: var(--ease-anticipate); }
+  16% { transform: translateX(calc(var(--slam) * -1.2)) skewX(16deg); animation-timing-function: var(--ease-snap); }
+  44% { transform: translateX(calc(var(--slam) * 0.18)) skewX(-5deg); animation-timing-function: var(--ease-settle); }
+  100% { transform: none; }
+}
+@keyframes sec-projects-jolt {
+  0% { transform: none; }
+  25% { transform: translateY(7px); }
+  50% { transform: translateY(-3px); }
+  75% { transform: translateY(2px); }
+  100% { transform: none; }
+}
+/* the logo drops from above, tilted, hits (slightly small, uniform scale only) and settles */
+@keyframes sec-projects-land {
+  0% { translate: 40px -140px; scale: 1.28; rotate: 16deg; animation-timing-function: var(--ease-anticipate); }
+  42% { translate: 0 10px; scale: 0.94; rotate: -2deg; animation-timing-function: var(--ease-snap); }
+  62% { translate: 0 -6px; scale: 1.03; rotate: 4deg; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 0; scale: 1; rotate: var(--logo-tilt); }
+}
+@keyframes sec-projects-impact {
+  0% { opacity: 1; scale: 0.4; rotate: 0deg; }
+  60% { opacity: 1; scale: 1.1; rotate: 8deg; }
+  61%, 100% { opacity: 0; scale: 1.2; rotate: 10deg; }
+}
+@keyframes sec-projects-hazard {
+  0% { scale: 0 1; animation-timing-function: var(--ease-snap); }
+  100% { scale: 1 1; }
+}
+
+/* ================================================================== hover / focus / press on links */
+@media (hover: hover) {
+  [data-motion="full"] .sec-projects__panel.is-link:hover { animation-name: sec-projects-lunge; animation-duration: 480ms; animation-timing-function: linear; animation-fill-mode: both; }
+  [data-motion="full"] .sec-projects__panel.is-link:hover .sec-projects__slab::after { animation-name: sec-projects-shadow; animation-duration: 480ms; animation-timing-function: linear; animation-fill-mode: both; }
+  [data-motion="full"] .sec-projects__panel.is-link:hover .sec-projects__shot { animation-name: sec-projects-kick; animation-duration: 500ms; animation-delay: 30ms; animation-timing-function: linear; animation-fill-mode: both; }
+  [data-motion="full"] .sec-projects__panel.is-link:hover .sec-projects__lines { animation-name: sec-projects-lines; animation-duration: 480ms; animation-timing-function: linear; animation-fill-mode: both; }
+  [data-motion="full"] .sec-projects__panel.is-link:hover .sec-projects__go { animation-name: sec-projects-go; animation-duration: 480ms; animation-timing-function: linear; animation-fill-mode: both; }
+  [data-motion="full"] .sec-projects__panel.is-link:hover .sec-projects__sweep::before { animation-name: sec-projects-sweep; animation-duration: 460ms; animation-delay: 90ms; animation-timing-function: var(--ease-snap); animation-fill-mode: both; }
+  [data-motion="full"] .sec-projects__panel.is-link:hover .sec-projects__tech .et-chip { animation-name: sec-projects-hop; animation-duration: 360ms; animation-timing-function: linear; animation-fill-mode: both; }
+}
+[data-motion="full"] .sec-projects__panel.is-link:focus-visible { animation-name: sec-projects-lunge; animation-duration: 480ms; animation-timing-function: linear; animation-fill-mode: both; }
+[data-motion="full"] .sec-projects__panel.is-link:focus-visible .sec-projects__slab::after { animation-name: sec-projects-shadow; animation-duration: 480ms; animation-timing-function: linear; animation-fill-mode: both; }
+[data-motion="full"] .sec-projects__panel.is-link:focus-visible .sec-projects__shot { animation-name: sec-projects-kick; animation-duration: 500ms; animation-delay: 30ms; animation-timing-function: linear; animation-fill-mode: both; }
+[data-motion="full"] .sec-projects__panel.is-link:focus-visible .sec-projects__lines { animation-name: sec-projects-lines; animation-duration: 480ms; animation-timing-function: linear; animation-fill-mode: both; }
+[data-motion="full"] .sec-projects__panel.is-link:focus-visible .sec-projects__go { animation-name: sec-projects-go; animation-duration: 480ms; animation-timing-function: linear; animation-fill-mode: both; }
+[data-motion="full"] .sec-projects__panel.is-link:focus-visible .sec-projects__sweep::before { animation-name: sec-projects-sweep; animation-duration: 460ms; animation-delay: 90ms; animation-timing-function: var(--ease-snap); animation-fill-mode: both; }
+[data-motion="full"] .sec-projects__panel.is-link:focus-visible .sec-projects__tech .et-chip { animation-name: sec-projects-hop; animation-duration: 360ms; animation-timing-function: linear; animation-fill-mode: both; }
+.sec-projects__panel .sec-projects__tech .et-chip:nth-child(2) { animation-delay: 50ms; }
+.sec-projects__panel .sec-projects__tech .et-chip:nth-child(3) { animation-delay: 100ms; }
+.sec-projects__panel .sec-projects__tech .et-chip:nth-child(4) { animation-delay: 150ms; }
 
 /* the title's hard echo steps out while the panel is raised (a cut, not a fade) */
-.sec-projects__panel:hover .sec-projects__title,
-.sec-projects__panel:focus-visible .sec-projects__title { text-shadow: 0.08em 0.07em 0 var(--c-accent); }
+.sec-projects__panel.is-link:hover .sec-projects__title,
+.sec-projects__panel.is-link:focus-visible .sec-projects__title { text-shadow: 0.08em 0.07em 0 var(--c-accent); }
 
 /* reduced motion: the same raised pose, reached by a cut */
-[data-motion="reduce"] .sec-projects__panel:hover,
-[data-motion="reduce"] .sec-projects__panel:focus-visible { translate: calc(var(--dir) * 8px) -5px; }
-[data-motion="reduce"] .sec-projects__panel:hover .sec-projects__slab::after,
-[data-motion="reduce"] .sec-projects__panel:focus-visible .sec-projects__slab::after { transform: translate(var(--off-xl), var(--off-xl)); }
+[data-motion="reduce"] .sec-projects__panel.is-link:hover,
+[data-motion="reduce"] .sec-projects__panel.is-link:focus-visible { translate: calc(var(--dir) * 8px) -5px; }
+[data-motion="reduce"] .sec-projects__panel.is-link:hover .sec-projects__slab::after,
+[data-motion="reduce"] .sec-projects__panel.is-link:focus-visible .sec-projects__slab::after { transform: translate(var(--off-xl), var(--off-xl)); }
 
-/* press: the panel slams into its shadow (works for touch, mouse and Enter) */
-.sec-projects__panel:active,
-[data-motion] .sec-projects__panel:active { animation: none; translate: calc(var(--dir) * 3px) 6px; scale: 0.99; }
-.sec-projects__panel:active .sec-projects__slab::after,
-[data-motion] .sec-projects__panel:active .sec-projects__slab::after { animation: none; transform: translate(3px, 3px); }
-.sec-projects__panel:active .sec-projects__shot { animation: none; translate: 0 4px; }
+/* press: the panel slams into its shadow, the frame and chips squash down (touch, mouse and Enter) */
+.sec-projects__panel.is-link:active,
+[data-motion] .sec-projects__panel.is-link:active { animation: none; translate: calc(var(--dir) * 3px) 6px; scale: 0.985; }
+.sec-projects__panel.is-link:active .sec-projects__slab::after,
+[data-motion] .sec-projects__panel.is-link:active .sec-projects__slab::after { animation: none; transform: translate(2px, 2px); }
+.sec-projects__panel.is-link:active .sec-projects__shot { animation: none; translate: calc(var(--dir) * 2px) 8px; rotate: calc(var(--shot-tilt) * 0.5); }
+.sec-projects__panel.is-link:active .sec-projects__tech .et-chip { animation: none; translate: 0 3px; }
+.sec-projects__panel.is-link:active .sec-projects__go { scale: 0.86; }
 
 /* anticipation 0-19% (90ms: pull back, compress) -> snap 19-46% (130ms: lunge, overshoot) -> settle (260ms) */
 @keyframes sec-projects-lunge {
@@ -245,27 +491,97 @@
 @keyframes sec-projects-go {
   0% { scale: 1; animation-timing-function: var(--ease-anticipate); }
   19% { scale: 0.8; animation-timing-function: var(--ease-snap); }
-  46% { scale: 1.22; animation-timing-function: var(--ease-settle); }
-  100% { scale: 1.08; }
+  46% { scale: 1.22; rotate: -8deg; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1.08; rotate: 0deg; }
+}
+/* a slash of light sweeps across the slab once, under the text */
+@keyframes sec-projects-sweep {
+  0% { opacity: 1; translate: 0 0; }
+  99% { opacity: 1; translate: 560% 0; }
+  100% { opacity: 0; translate: 560% 0; }
+}
+/* chips hop one after another, then sit back down */
+@keyframes sec-projects-hop {
+  0% { translate: 0 0; animation-timing-function: var(--ease-anticipate); }
+  25% { translate: 0 3px; animation-timing-function: var(--ease-snap); }
+  55% { translate: 0 -7px; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 0; }
+}
+/* the sweep: a clipped layer between slab and text; its bar is parked off the panel until it plays */
+.sec-projects__sweep { position: absolute; inset: 0; z-index: 0; clip-path: var(--clip); pointer-events: none; }
+.sec-projects__sweep::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -24%;
+  width: 18%;
+  background: linear-gradient(90deg, var(--c-accent) 0 30%, transparent 30% 58%, var(--c-rim) 58% 66%, transparent 66%);
+  transform: skewX(-18deg);
+  opacity: 0;
 }
 
-/* ------------------------------------------------------------------ desktop: the face-off */
+/* ================================================================== living scenery (decorative loops) */
+.sec-projects-loop { transform-box: fill-box; transform-origin: 50% 50%; }
+[data-motion="full"] .sec-projects-loop {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+[data-motion="full"] .sec-projects-loop--beacon { animation-name: sec-projects-beacon; animation-duration: 2.6s; animation-timing-function: steps(1, end); }
+[data-motion="full"] .sec-projects-loop--ripple { animation-name: sec-projects-ripple; animation-duration: 3.2s; animation-timing-function: steps(5, end); }
+[data-motion="full"] .sec-projects-loop--drip { animation-name: sec-projects-drip; animation-duration: 3.2s; animation-delay: -0.4s; animation-timing-function: steps(5, end); }
+[data-motion="full"] .sec-projects-loop--glow { animation-name: sec-projects-glow; animation-duration: 6s; animation-timing-function: steps(10, end); animation-direction: alternate; }
+[data-motion="full"] .sec-projects-loop--cloud { animation-name: sec-projects-cloud; animation-duration: 38s; animation-timing-function: steps(80, end); animation-direction: alternate; }
+.sec-projects[data-offscreen] .sec-projects-loop { animation-play-state: paused; }
+
+/* aircraft beacons: a slow, soft blink (well under 3 a second) */
+@keyframes sec-projects-beacon {
+  0%, 46% { opacity: 1; }
+  56%, 92% { opacity: 0.25; }
+  100% { opacity: 1; }
+}
+/* a ring spreads out across the puddle and breaks up */
+@keyframes sec-projects-ripple {
+  0% { scale: 0.2; opacity: 0; }
+  6% { scale: 0.3; opacity: 1; }
+  70% { opacity: 0.5; }
+  100% { scale: 1.25; opacity: 0; }
+}
+/* the drop hangs, lets go, falls and is gone (the ripple below shares its period) */
+@keyframes sec-projects-drip {
+  0%, 55% { translate: 0 0; scale: 0.6; opacity: 1; }
+  70% { translate: 0 0; scale: 1; opacity: 1; }
+  100% { translate: 0 220px; scale: 1; opacity: 0; }
+}
+@keyframes sec-projects-glow {
+  0% { opacity: 0.82; scale: 0.97; }
+  100% { opacity: 1; scale: 1.03; }
+}
+@keyframes sec-projects-cloud {
+  0% { translate: -30px 0; }
+  100% { translate: 50px 0; }
+}
+
+/* ================================================================== desktop: headline over the face-off */
 @media (min-width: 1024px) {
   .sec-projects__heading { margin-bottom: 0; }
   .sec-projects__item--a { grid-column: 1 / span 5; }
-  .sec-projects__item--b { grid-column: 8 / span 5; grid-row: 1; margin-top: calc(var(--shot-h) * var(--out) + clamp(120px, 13vw, 210px)); }
+  .sec-projects__item--b { grid-column: 8 / span 5; grid-row: 2; margin-top: calc(var(--shot-h) * var(--out) + clamp(120px, 13vw, 210px)); }
 }
 
-/* ------------------------------------------------------------------ tablet: staggered, still facing */
+/* ================================================================== tablet: staggered, still facing */
 @media (min-width: 601px) and (max-width: 1023px) {
-  .sec-projects__item { grid-column: 1 / span 9; }
+  .sec-projects__item--lead { --logo-w: min(720px, 40vw); width: calc(100% - var(--logo-over)); }
+  .sec-projects__item--a,
+  .sec-projects__item--b { grid-column: 1 / span 9; }
   .sec-projects__item--b { grid-column: 4 / span 9; margin-top: calc(var(--shot-h) * var(--out) + 64px); }
-  .sec-projects__item { --reach: 0.3; }
+  .sec-projects__item--a,
+  .sec-projects__item--b { --reach: 0.3; }
   .sec-projects__item--a { --shot-w: 132px; }
   .sec-projects__item--b { --shot-w: 268px; }
 }
 
-/* ------------------------------------------------------------------ phones */
+/* ================================================================== phones: the logo crowns the panel */
 @media (max-width: 600px) {
   .sec-projects { --pdist: 8vh; }
   .sec-projects__stage { display: flex; flex-direction: column; }
@@ -286,6 +602,34 @@
     align-self: flex-end;
     margin-top: calc(var(--shot-h) * var(--out) + 48px);
   }
+  .sec-projects__item--lead {
+    --tilt: calc(var(--cant-soft) * 0.5);
+    --logo-w: min(720px, calc(100vw - 2 * var(--gutter) - 6px));
+    --logo-up: 0.42;
+    --logo-over: 0px;
+    --logo-tilt: 2deg;
+    --slam: 30px;
+    width: calc(100% - 14px);
+    margin-top: calc(var(--logo-h) * var(--logo-up) + 26px);
+  }
+  .sec-projects__panel.sec-projects__panel--lead {
+    --clip: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 40px 100%, 0 calc(100% - 40px));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "logo" "title" "desc" "tech";
+    padding: 0 18px 34px;
+  }
+  .sec-projects__logo {
+    justify-self: center;
+    margin: calc(var(--logo-h) * var(--logo-up) * -1) 0 14px;
+    width: calc(var(--logo-w) - 8px);
+  }
+  .sec-projects__panel--lead .sec-projects__title { font-size: clamp(38px, 11.4vw, 52px); }
+  .sec-projects__panel--lead .sec-projects__desc { font-size: 1.1875rem; }
+  .sec-projects__desc { --b-tail: 22px; }
+  /* the bubble leans out over the panel's edges, so the line length stays comfortable on a narrow phone */
+  .sec-projects__panel--lead .sec-projects__desc { margin-left: 2px; margin-right: -12px; max-width: calc(100% + 10px); }
+  .sec-projects__bang { top: calc(var(--logo-h) * var(--logo-up) * -1 - 18px); right: auto; left: -4px; }
+  .sec-projects__hazard { left: auto; right: 44px; width: 96px; }
   .sec-projects__panel {
     --clip: polygon(0 0, 100% 0, 100% calc(100% - 36px), calc(100% - 36px) 100%, 0 100%);
     padding-bottom: 26px;
@@ -296,7 +640,13 @@
   .sec-projects__item--b .sec-projects__go { left: 46px; }
   .sec-projects__go { width: 44px; height: 44px; top: 14px; }
   .sec-projects__title { font-size: clamp(36px, 11.6vw, 48px); }
-  .sec-projects__desc { font-size: 1rem; }
+  .sec-projects__desc { font-size: 1.125rem; }
   .sec-projects__tech { gap: 10px 12px; }
   .sec-projects__lines { display: none; }
 }
+@media (max-width: 420px) {
+  .sec-projects__item--b .sec-projects__go { left: 22px; top: 22px; }
+}
+
+/* beside the social rail the headline slams in from closer, so it never passes under it */
+@media (min-width: 1280px) and (max-width: 1599px) { .sec-projects__item--lead { --slam: 34px; } }

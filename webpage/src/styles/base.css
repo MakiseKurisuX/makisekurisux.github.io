@@ -20,6 +20,7 @@ body {
   font: var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
   overflow-x: hidden;
   overflow-x: clip;
 }

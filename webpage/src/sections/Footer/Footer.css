@@ -29,6 +29,58 @@
 [data-theme="morning"] .sec-footer .sec-footer__lit { fill: var(--sc-glass); }
 [data-theme="morning"] .sec-footer__gs { stop-color: color-mix(in srgb, var(--sc-glass) 30%, transparent); }
 
+/* ---- the crossing comes alive ----
+   stop: traffic streams past on the far lane as long-exposure trails (only during the held red).
+   change: the trails cut, the crossing's beep pops beside the head, the lit figure walks a few steps
+   (two frames, about one step a second, four steps then it holds), and the last drips ring on the puddle.
+   The still frame (reduced motion, or landing here) is the lit walking figure with its beep and still rings. */
+.sec-footer__w2 { display: none; }
+.sec-footer__set[data-signal="stop"] .sec-footer__car { animation-name: sec-footer-car; animation-duration: 1.15s; animation-timing-function: steps(30, end); animation-iteration-count: infinite; }
+.sec-footer__set[data-signal="stop"] .sec-footer__car--2 { animation-duration: 0.8s; animation-delay: -0.3s; }
+.sec-footer__set[data-signal="stop"] .sec-footer__car--3 { animation-duration: 1.4s; animation-delay: -0.9s; }
+[data-offscreen] .sec-footer__set[data-signal="stop"] .sec-footer__car { animation-play-state: paused; }
+@keyframes sec-footer-car { from { transform: translateX(-200px); } to { transform: translateX(2500px); } }
+.sec-footer__ripple { fill: none; stroke: var(--sc-lit); stroke-width: 2.5; opacity: 0.45; transform-box: fill-box; transform-origin: 50% 50%; }
+[data-motion="full"] .sec-footer__ripple {
+  animation-name: sec-footer-ripple;
+  animation-duration: 3.2s;
+  animation-timing-function: steps(14, end);
+  animation-iteration-count: infinite;
+}
+[data-motion="full"] .sec-footer__ripple--2 { animation-delay: -1.7s; animation-duration: 3.8s; }
+@keyframes sec-footer-ripple {
+  0% { transform: scale(0.15); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+[data-motion="full"] .sec-footer__set[data-changed] .sec-footer__w2 { display: inline; }
+[data-motion="full"] .sec-footer__set[data-changed] .sec-footer__w1,
+[data-motion="full"] .sec-footer__set[data-changed] .sec-footer__w2 {
+  animation-duration: 1s;
+  animation-iteration-count: 4;
+  animation-timing-function: steps(1, end);
+  animation-fill-mode: forwards;
+}
+[data-motion="full"] .sec-footer__set[data-changed] .sec-footer__w1 { animation-name: sec-footer-step-a; }
+[data-motion="full"] .sec-footer__set[data-changed] .sec-footer__w2 { animation-name: sec-footer-step-b; }
+@keyframes sec-footer-step-a { 0%, 49% { opacity: 1; } 50%, 99% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes sec-footer-step-b { 0%, 49% { opacity: 0; } 50%, 99% { opacity: 1; } 100% { opacity: 0; } }
+.sec-footer__beep { transform-box: fill-box; transform-origin: 0% 100%; }
+[data-motion="full"] .sec-footer__set[data-changed] .sec-footer__beep {
+  animation-name: sec-footer-beep;
+  animation-duration: 1.1s;
+  animation-fill-mode: both;
+}
+/* pop out of the head on the change, then a second, smaller beep */
+@keyframes sec-footer-beep {
+  0% { transform: scale(0) rotate(-14deg); animation-timing-function: var(--ease-snap); }
+  18% { transform: scale(1.22) rotate(4deg); animation-timing-function: var(--ease-settle); }
+  40% { transform: scale(1) rotate(0deg); animation-timing-function: steps(1, end); }
+  58% { transform: scale(1.12) rotate(-3deg); animation-timing-function: var(--ease-settle); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.sec-footer[data-offscreen] .sec-footer__car,
+.sec-footer[data-offscreen] .sec-footer__ripple { animation-play-state: paused; }
+
 /* ---- content: three loud contact slabs and the closing line ---- */
 .sec-footer .et-frame__content {
   flex: 1;
@@ -111,9 +163,15 @@
 }
 .sec-footer__link:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 6px; }
 [data-motion="full"] .sec-footer__link:hover,
-[data-motion="full"] .sec-footer__link:focus-visible { animation: sec-footer-dash 480ms linear forwards; }
+[data-motion="full"] .sec-footer__link:focus-visible { animation: sec-footer-dash 400ms linear forwards; }
 [data-motion="full"] .sec-footer__link:hover::before,
-[data-motion="full"] .sec-footer__link:focus-visible::before { animation: sec-footer-lines 480ms linear forwards; }
+[data-motion="full"] .sec-footer__link:focus-visible::before { animation: sec-footer-lines 400ms linear forwards; }
+[data-motion="full"] .sec-footer__link:hover::after,
+[data-motion="full"] .sec-footer__link:focus-visible::after { animation: sec-footer-star 400ms linear forwards; }
+[data-motion="full"] .sec-footer__link:hover .sec-footer__icon,
+[data-motion="full"] .sec-footer__link:focus-visible .sec-footer__icon { animation: sec-footer-icon 400ms linear forwards; }
+[data-motion="reduce"] .sec-footer__link:hover::after,
+[data-motion="reduce"] .sec-footer__link:focus-visible::after { transform: scale(1); }
 [data-motion="reduce"] .sec-footer__link:hover,
 [data-motion="reduce"] .sec-footer__link:focus-visible { transform: skewX(var(--skew-btn)) translateX(8px); transition: none; }
 /* press: the slab drives into its own shadow */
@@ -124,12 +182,37 @@
   transition: none;
 }
 
-/* anticipation 0-19% (pull back, compress), snap 19-46% (overshoot), settle 46-100% */
+/* anticipation 0-22% (pull back, compress), snap 22-42% (overshoot), one hard impact frame, settle */
 @keyframes sec-footer-dash {
   0% { transform: skewX(var(--skew-btn)) translateX(0); animation-timing-function: var(--ease-anticipate); }
-  19% { transform: skewX(var(--skew-btn)) translateX(-8px) scaleX(0.97); animation-timing-function: var(--ease-snap); }
-  46% { transform: skewX(var(--skew-btn)) translateX(16px) scaleX(1.03); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
-  100% { transform: skewX(var(--skew-btn)) translateX(9px); }
+  22% { transform: skewX(var(--skew-btn)) translateX(-12px) scale(0.95, 1.04); animation-timing-function: var(--ease-snap); }
+  42% { transform: skewX(var(--skew-btn)) translateX(24px) scale(1.05, 0.97); animation-timing-function: steps(1, end); }
+  50% { transform: skewX(var(--skew-btn)) translate(18px, -3px) scale(1.03, 0.99); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  100% { transform: skewX(var(--skew-btn)) translateX(11px); }
+}
+/* the impact star punched out of the slab's corner on the hit */
+.sec-footer__link::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: -0.2em;
+  top: -0.32em;
+  width: 0.6em;
+  height: 0.6em;
+  background: var(--title-text);
+  clip-path: polygon(50% 0, 60% 30%, 92% 12%, 72% 42%, 100% 56%, 68% 62%, 80% 96%, 50% 72%, 22% 100%, 30% 64%, 0 60%, 28% 44%, 6% 14%, 40% 30%);
+  transform: scale(0);
+  pointer-events: none;
+}
+@keyframes sec-footer-star {
+  0%, 38% { transform: scale(0) rotate(-40deg); animation-timing-function: var(--ease-snap); }
+  50% { transform: scale(1.35) rotate(8deg); animation-timing-function: var(--ease-settle); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes sec-footer-icon {
+  0%, 22% { transform: none; }
+  42% { transform: rotate(-18deg) scale(1.3); animation-timing-function: var(--ease-settle); }
+  100% { transform: rotate(-6deg) scale(1.08); }
 }
 @keyframes sec-footer-lines {
   0%, 30% { opacity: 0; transform: translateX(0) scaleX(0.2); }
@@ -137,19 +220,12 @@
   100% { opacity: 0; transform: translateX(-0.3em) scaleX(0.5); }
 }
 
-.sec-footer__copy {
-  margin: 0;
+/* the closing line, in a small ink bubble whose tail points back across the street */
+.sec-footer .sec-footer__copy {
   font-size: var(--fs-small);
-  font-weight: var(--fw-strong);
   letter-spacing: 0.02em;
+  padding: 0.5em 1em 0.55em 0.95em;
 }
-.sec-footer__copy > span {
-  display: inline-block;
-  padding: 0.45em 0.8em;
-  background: var(--title-slab);
-  color: var(--title-text);
-}
-
 /* ---- portrait and phones: signal above, links below ---- */
 @media (max-aspect-ratio: 1/1) {
   .sec-footer { --stage: 22vw; min-height: clamp(560px, 70vh, 820px); }

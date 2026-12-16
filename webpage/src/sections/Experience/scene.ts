@@ -1,12 +1,13 @@
 /* The Experience shot: an elevated MRT platform at night, seen from the platform across the tracks.
    Two plates in one 1600 x 1000 set, both rolled by the same cant so their horizons agree:
    - skyPlate: night sky, a far viaduct with a lit train, the skyline beyond the parapet (sticky, never moves)
-   - stationPlate: canopy underside with tubes, the track bed, rails catching the signal, platform screen doors,
-     the platform floor and two canopy columns (sticky, pans sideways as the section scrolls).
+   - stationPlate: canopy underside with tubes, the track bed, rails catching the signal, a train on the near
+     track (its own group, run along the track with the scroll by CSS), platform screen doors, the platform floor
+     and two canopy columns (sticky, pans sideways as the section scrolls).
    The signal's red lens is the shot's one hot accent. */
 
 import { Painter } from '../../foundation/art/painter';
-import { Pt, ink, poly, quad, rect, mix, lerp, rng } from '../../foundation/art/ink';
+import { Pt, ink, poly, quad, rect, mix, lerp, rng, ellipse } from '../../foundation/art/ink';
 import { sky, farBlocks, viaduct, pier, glow, reflections } from '../../foundation/art/pieces';
 
 const ROLL = 'transform="rotate(-4 800 500)"';
@@ -85,6 +86,11 @@ export function stationPlate(): string {
   ]);
   p.fill('figure', poly([[SIG.x + 11, SIG.y + 13], [SIG.x + 20, SIG.y + 13], [SIG.x + 11, SIG.y + 24]]), 0.4);
 
+  /* ---- the train on the near track: drawn off frame to the right; CSS runs it along the track with the scroll ---- */
+  p.open('class="sec-work__train"');
+  train(p, TRAIN_X0);
+  p.close();
+
   /* ---- canopy underside: coffers, ribs, fascia (the viaduct piece seen from below reads as a roof) ---- */
   viaduct(p, { top0: [-240, -260], top1: [1840, -300], bot0: [-240, 132], bot1: [1840, 104], ribs: 11 });
   // fluorescent tubes along the platform, hung under the fascia, one of them dead
@@ -143,4 +149,62 @@ function column(p: Painter, x: number, top: number, base: number, w: number) {
   p.fill('ink', ink([collar[3], collar[2]], 3, 4, 3, 2));
   p.fill('ink', poly([[x - 16, base - 40], [x + w + 16, base - 42], [x + w + 22, base + 30], [x - 22, base + 30]]));
   p.fill('lit', rect(x - 12, base - 36, 6, 60), 0.7);
+}
+
+/** where the train's cab starts (just off the right of the set); CSS translates the group along the rolled track */
+export const TRAIN_X0 = 1720;
+const CAR = 600, GAP = 18, CARS = 5;
+/** train body heights (rolled frame): roof, waist line, sill; the platform doors cover its lower third */
+const ROOF = 516, BODY = 532, SILL = 754;
+
+/** A five-car train, cab on the left (it runs right to left). Lit windows with a few standing riders,
+ *  paired doors, a cold livery band and the under-frame in ink. Every tone batched once for a small DOM. */
+function train(p: Painter, x0: number) {
+  const r = rng(305);
+  const roof: string[] = [], body: string[] = [], lit: string[] = [], mid: string[] = [], deep: string[] = [];
+  const win: string[] = [], riders: string[] = [], livery: string[] = [], inkd: string[] = [], lamp: string[] = [], glassd: string[] = [];
+  for (let c = 0; c < CARS; c++) {
+    const x = x0 + c * (CAR + GAP), x1 = x + CAR;
+    roof.push(rect(x + 6, ROOF, CAR - 12, BODY - ROOF));
+    body.push(rect(x, BODY, CAR, SILL - BODY));
+    lit.push(rect(x, BODY, CAR, 6));
+    // half-tone lower body under the waist line (cel step), core shadow at the sill
+    mid.push(rect(x, 676, CAR, SILL - 676));
+    deep.push(rect(x, SILL - 14, CAR, 14));
+    livery.push(rect(x, 664, CAR, 9));
+    // three door pairs and four window bays between them
+    const doors = [0.16, 0.5, 0.84].map((u) => x + u * CAR);
+    for (const d of doors) {
+      mid.push(rect(d - 44, 548, 88, SILL - 556));
+      glassd.push(rect(d - 36, 566, 30, 70), rect(d + 6, 566, 30, 70));
+      inkd.push(rect(d - 2, 548, 4, SILL - 556), rect(d - 46, 546, 3, SILL - 552), rect(d + 43, 546, 3, SILL - 552));
+    }
+    const bays = [[x + 14, doors[0] - 56], [doors[0] + 56, doors[1] - 56], [doors[1] + 56, doors[2] - 56], [doors[2] + 56, x1 - 14]];
+    for (const [a, b] of bays) {
+      if (b - a < 30) continue;
+      win.push(rect(a, 566, b - a, 74));
+      inkd.push(rect(a, 640, b - a, 4));
+      // riders: heads and shoulders against the lit glass, some bays empty
+      for (let k = 0; k < 3; k++) {
+        if (r() < 0.45) continue;
+        const hx = a + 18 + r() * (b - a - 36), hy = 594 + r() * 8;
+        riders.push(ellipse(hx, hy, 9, 11, 10),
+          poly([[hx - 8, hy + 10], [hx + 8, hy + 10], [hx + 24, hy + 22], [hx + 28, 640], [hx - 28, 640], [hx - 24, hy + 22]]));
+      }
+    }
+    // gangway between cars, under-frame and bogies
+    if (c < CARS - 1) inkd.push(rect(x1, BODY + 16, GAP, SILL - BODY - 20));
+    inkd.push(rect(x + 10, SILL, CAR - 20, 22));
+    for (const u of [0.14, 0.86]) inkd.push(poly([[x + u * CAR - 70, SILL + 14], [x + u * CAR + 70, SILL + 14], [x + u * CAR + 58, SILL + 36], [x + u * CAR - 58, SILL + 36]]));
+    inkd.push(ink([[x, ROOF + 2], [x1, ROOF + 2]], 3, 4, 3, 2), ink([[x, SILL], [x1, SILL]], 4, 5, 4, 2), rect(x - 2, ROOF, 5, SILL - ROOF), rect(x1 - 3, ROOF, 5, SILL - ROOF));
+  }
+  // the cab: a raked nose on the leading (left) end, windscreen, headlight
+  const nose: Pt[] = [[x0, ROOF + 4], [x0 - 54, 566], [x0 - 72, 700], [x0 - 70, SILL], [x0, SILL]];
+  body.push(poly(nose));
+  glassd.push(poly([[x0 - 8, BODY + 12], [x0 - 48, 572], [x0 - 58, 640], [x0 - 8, 640]]));
+  lamp.push(poly([[x0 - 66, 690], [x0 - 34, 688], [x0 - 34, 702], [x0 - 68, 704]]));
+  inkd.push(ink([[x0, ROOF + 4], [x0 - 54, 566], [x0 - 72, 700], [x0 - 70, SILL]], 3, 5, 6, 3));
+  p.fill('deep', roof).fill('body', body).fill('mid', mid).fill('deep', deep).fill('lit', lit, 0.9);
+  p.fill('rim', livery, 0.75).fill('corridor', win, 0.62).fill('deep', riders, 0.92).fill('glass', glassd, 0.55).fill('lamp', lamp);
+  p.fill('ink', inkd);
 }

@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { copyright, SOCIAL } from '../../content';
-import { SectionFrame, SceneLayer, SceneArt, Icon, useReducedMotion } from '../../foundation';
+import { SectionFrame, SceneLayer, SceneArt, Icon, Bubble, useReducedMotion } from '../../foundation';
 import { skyPlate, streetPlate, kerbPlate } from './footerScene';
 import './Footer.css';
 
-type SignalState = 'go' | 'stop';
+/** go = walk (static default); stop = red, traffic streaming; changed = walk, reached by the change itself
+ *  (only then do the beep pop and the walk cycle play) */
+type SignalState = 'go' | 'stop' | 'changed';
 
 /**
  * The signal's one change. The walking state is the composed default (no JS, reduced motion, landing here
  * directly). With motion allowed and the footer still well below the fold, the set is armed on the red
- * standing figure; once the shot is on screen it holds a beat, then cuts to walking in a single hard step.
+ * standing figure with traffic streaming past; once the shot is on screen it holds a beat (long enough to see
+ * the traffic), then cuts to walking in a single hard step: the trails stop, the crossing beeps, the man walks.
  */
 function useSignalChange(ref: React.RefObject<HTMLElement | null>, reduced: boolean): SignalState {
   const [state, setState] = useState<SignalState>('go');
@@ -22,7 +25,7 @@ function useSignalChange(ref: React.RefObject<HTMLElement | null>, reduced: bool
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      timer = window.setTimeout(() => setState('go'), 700);
+      timer = window.setTimeout(() => setState('changed'), 1500);
     }, { threshold: 0.4 });
     io.observe(el);
     return () => { io.disconnect(); window.clearTimeout(timer); };
@@ -41,7 +44,7 @@ export function Footer() {
       shot="kerb"
       className="sec-footer"
       backdrop={
-        <div ref={setRef} className="sec-footer__set" data-signal={signal}>
+        <div ref={setRef} className="sec-footer__set" data-signal={signal === 'stop' ? 'stop' : 'go'} data-changed={signal === 'changed' ? '' : undefined}>
           <div className="sec-footer__rig">
             <SceneLayer depth={0.8}><div className="sec-footer__cam"><SceneArt build={skyPlate} /></div></SceneLayer>
             <SceneLayer depth={0.35}><div className="sec-footer__cam"><SceneArt build={streetPlate} /></div></SceneLayer>
@@ -66,7 +69,7 @@ export function Footer() {
           </li>
         ))}
       </ul>
-      <p className="sec-footer__copy"><span>{copyright()}</span></p>
+      <Bubble as="p" tone="ink" tail="left" className="sec-footer__copy">{copyright()}</Bubble>
     </SectionFrame>
   );
 }

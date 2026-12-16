@@ -6,6 +6,16 @@ import { Painter } from '../../foundation/art/painter';
 import { Pt, rng, lerp, poly, quad, rect, ink } from '../../foundation/art/ink';
 import { sky, farBlocks, streetLamp, glow, reflections } from '../../foundation/art/pieces';
 
+/* Living scenery: a few groups inside the plates carry a CSS loop class (Projects.css). Each loop is
+   decorative, transform/opacity only, paused while the section is off screen, and still under reduced motion. */
+const loop = (name: string) => `class="sec-projects-loop sec-projects-loop--${name}"`;
+
+/** A hard-edged ring (outer ellipse minus inner, by winding), for ripples on the puddles. */
+function ring(cx: number, cy: number, rx: number, ry: number, w: number, n = 22): string {
+  const pts = (a: number, b: number): Pt[] => Array.from({ length: n }, (_, i) => { const t = (i / n) * Math.PI * 2; return [cx + Math.cos(t) * a, cy + Math.sin(t) * b] as Pt; });
+  return poly(pts(rx, ry)) + poly(pts(rx - w, ry - w * 0.4).reverse());
+}
+
 export const VIEWBOX = '0 0 1200 1200';
 const W = 1200;
 const PARAPET = 640;   // top of the parapet wall
@@ -18,6 +28,12 @@ const TOWERS: [number, number, number][] = [[118, 74, 300], [858, 96, 236], [104
 export function skylinePlate(): string {
   const p = new Painter();
   sky(p, { w: W, h: 1200, seed: 12, gradientId: 'proj-sky', bands: [150, 290, 420] });
+  // low cloud scraps drifting past after the rain: flat cel shapes, a lit top edge on each
+  const scraps: [number, number, number][] = [[80, 196, 260], [520, 150, 320], [940, 214, 240], [1260, 170, 280]];
+  p.open(loop('cloud'));
+  p.fill('cloud2', scraps.map(([x, y, w]) => poly([[x, y], [x + w * 0.2, y - 16], [x + w * 0.55, y - 22], [x + w * 0.8, y - 10], [x + w, y + 4], [x + w * 0.7, y + 14], [x + w * 0.1, y + 12]])), 0.9);
+  p.fill('cloudlit2', scraps.map(([x, y, w]) => poly([[x + w * 0.2, y - 16], [x + w * 0.55, y - 22], [x + w * 0.8, y - 10], [x + w * 0.55, y - 14]])), 0.9);
+  p.close();
   // tall towers first, so the slab skyline overlaps their feet
   const body: string[] = [], edge: string[] = [], wins: string[] = [], caps: string[] = [];
   const r = rng(77);
@@ -59,8 +75,8 @@ export function skylinePlate(): string {
   }
   p.fill('deep', near).fill('lit', nearRim, 0.7).fill('warm', nearWin, 0.85);
 
-  // the beacons: small, hard, the only red in the shot (towers and the crane's jib tip)
-  p.fill('accent', [...TOWERS.map(([x, w, top]) => rect(x + w * 0.3 - 4, top - 44, 14, 10)), rect(mx - 4, jy - 74, 10, 10), rect(mx - 252, jy - 14, 10, 8)]);
+  // the beacons: small, hard, the only red in the shot (towers and the crane's jib tip); they blink together, slowly
+  p.open(loop('beacon')).fill('accent', [...TOWERS.map(([x, w, top]) => rect(x + w * 0.3 - 4, top - 44, 14, 10)), rect(mx - 4, jy - 74, 10, 10), rect(mx - 252, jy - 14, 10, 8)]).close();
   return p.toString();
 }
 
@@ -86,6 +102,9 @@ export function deckPlate(): string {
     pools.push(poly([[cx - w / 2, cy], [cx - w * 0.28, cy - h], [cx + w * 0.3, cy - h * 0.8], [cx + w / 2, cy + 3], [cx + w * 0.18, cy + h * 0.8], [cx - w * 0.3, cy + h * 0.6]]));
   }
   p.fill('puddle', pools, 0.95);
+  // drips off the lamps still land in two of the pools: rings spread and break, out of step
+  p.open(loop('ripple')).fill('rim', [ring(300, 982, 120, 16, 5), ring(300, 982, 70, 10, 4)], 0.8).close();
+  p.open(loop('ripple') + ' style="animation-delay:-1.6s"').fill('rim', [ring(936, 1090, 150, 20, 6), ring(936, 1090, 88, 12, 4)], 0.8).close();
 
   // parking bays: painted lines in perspective, rain-wet so they catch the lamps
   const lines: string[] = [];
@@ -133,8 +152,10 @@ export function deckPlate(): string {
 
 export function lampPlate(): string {
   const p = new Painter();
+  p.open(loop('glow'));
   glow(p, { id: 'proj-lamp-l', kind: 'lamp', cx: 300, cy: 330, r: 260, ry: 240 });
   glow(p, { id: 'proj-lamp-r', kind: 'lamp', cx: 936, cy: 300, r: 240, ry: 230 });
+  p.close();
   streetLamp(p, { x: 176, base: 1130, top: 330, armTo: 300, armY: 340 });
   streetLamp(p, { x: 1074, base: 1010, top: 300, armTo: 936, armY: 312 });
   // concrete plinths the posts stand on
@@ -142,6 +163,8 @@ export function lampPlate(): string {
   p.fill('lit', [rect(150, 1112, 70, 4), rect(1050, 994, 62, 4)], 0.8);
   // a fresh drip hanging off each lamp head: the rain has only just stopped
   p.fill('rim', [poly([[300, 352], [304, 364], [300, 370], [296, 364]]), poly([[936, 324], [940, 336], [936, 342], [932, 336]])], 0.8);
+  // and the next drop, falling: it lets go of the head, drops, and is gone
+  p.open(loop('drip')).fill('rim', [poly([[300, 366], [304, 378], [300, 386], [296, 378]]), poly([[936, 338], [940, 350], [936, 358], [932, 350]])], 0.9).close();
   return p.toString();
 }
 

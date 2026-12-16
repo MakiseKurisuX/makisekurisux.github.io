@@ -9,8 +9,8 @@ import { sky, farBlocks, hdbBlock, signal, streetLamp, cables, railing, reflecti
 
 /** street level far below (the cross street at the junction) */
 const STREET = 500;
-/** vanishing point of the road running away under the bridge */
-const VP: Pt = [880, STREET - 16];
+/** vanishing point of the road running away under the bridge (CSS scales the receding car into it) */
+export const VP: Pt = [880, STREET - 16];
 const SIG = { x: 1128, y: 384, s: 0.6 };
 
 /* ---------------------------------------------------------------- plate 1: sky, skyline, a block with warm windows */
@@ -31,6 +31,16 @@ export function farPlate(): string {
     sideB: [-160, STREET + 2], sideT: [-150, 200],
     seed: 27, bays: 5, core: [0.7, 0.8], pipes: [0.4], laundry: false,
   });
+  // living windows: a handful in the skyline that switch on and off (one slow loop, see CSS)
+  p.open('class="sec-interests__wins"');
+  p.fill('warm', [rect(486, 372, 10, 7), rect(618, 404, 10, 7), rect(902, 356, 9, 6), rect(1044, 420, 10, 7), rect(1312, 214, 16, 10)], 0.95);
+  p.close();
+  // a blank shop lightbox in the block's void deck: its tube is going, so it flickers now and then
+  const LB = { x: 1286, y: 446, w: 96, h: 26 };
+  p.fill('ink', rect(LB.x - 5, LB.y - 5, LB.w + 10, LB.h + 10)).fill('signaloff', rect(LB.x, LB.y, LB.w, LB.h));
+  p.open('class="sec-interests__sign"');
+  p.fill('glass', rect(LB.x, LB.y, LB.w, LB.h)).fill('corridor', rect(LB.x, LB.y, LB.w, 5), 0.9);
+  p.close();
   return p.toString();
 }
 
@@ -85,6 +95,20 @@ export function streetPlate(): string {
   p.open('class="sec-interests__car sec-interests__car--2"');
   car(1380, STREET + 36, -1);
   p.close();
+  // a car driving away under the bridge, down the road toward the vanishing point: two tail lights and
+  // their trails on the wet road. CSS scales the group into the vanishing point (transform-origin = VP).
+  p.open('class="sec-interests__away"');
+  {
+    const y = 800, cx = 930, w = 150;
+    p.fill('ink', poly([[cx - w / 2, y - 64], [cx + w / 2, y - 66], [cx + w / 2 + 12, y + 10], [cx - w / 2 - 12, y + 12]]));
+    p.fill('mid', poly([[cx - w / 2 + 20, y - 60], [cx + w / 2 - 20, y - 62], [cx + w / 2 - 10, y - 34], [cx - w / 2 + 10, y - 32]]), 0.9);
+    p.fill('warm', [rect(cx - w / 2 - 4, y - 20, 34, 12), rect(cx + w / 2 - 30, y - 21, 34, 12)]);
+    p.fill('warm', [
+      poly([[cx - w / 2 - 2, y + 14], [cx - w / 2 + 28, y + 14], [cx - w / 2 + 46, y + 150], [cx - w / 2 - 34, y + 150]]),
+      poly([[cx + w / 2 - 28, y + 13], [cx + w / 2 + 2, y + 13], [cx + w / 2 + 40, y + 150], [cx + w / 2 - 40, y + 150]]),
+    ], 0.35);
+  }
+  p.close();
 
   // street lamps along the road (lit from below: their pools fall on the junction)
   glow(p, { id: 'int-lamp-glow', kind: 'lamp', cx: 830, cy: 380, r: 220, ry: 190 });
@@ -99,11 +123,13 @@ export function streetPlate(): string {
     { x: 830, tone: 'lamp', w: 30 },
     { x: 1330, tone: 'warm', w: 14 },
   ], STREET + 46, 760, 29);
-  // overhead cables strung between the blocks, crossing behind the bridge
+  // overhead cables strung between the blocks, crossing behind the bridge; they sway in the wind (CSS)
+  p.open('class="sec-interests__cables"');
   cables(p, [
     { pts: [[-60, 236], [520, 300], [1100, 284], [1680, 196]], w: 4 },
     { pts: [[-60, 262], [560, 336], [1120, 314], [1680, 226]], w: 2.6 },
   ]);
+  p.close();
   return p.toString();
 }
 

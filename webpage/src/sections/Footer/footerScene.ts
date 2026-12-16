@@ -3,7 +3,7 @@
    Three plates in one 1600 x 1000 set. The signal's two states are tagged groups
    (.sec-footer__stop / .sec-footer__go); the walking state is the static default. */
 
-import { Painter } from '../../foundation/art/painter';
+import { Painter, Tone } from '../../foundation/art/painter';
 import { ink, poly, rect, ellipse, lerp, rng } from '../../foundation/art/ink';
 import { sky, farBlocks, streetLamp, glow, reflections, cables } from '../../foundation/art/pieces';
 
@@ -48,6 +48,34 @@ function walking(X: (v: number) => number, Y: (v: number) => number, s: number):
   ];
 }
 
+/** the other frame of the walk cycle: the passing pose, legs scissored close, arms in (the lit figure
+ *  alternates between this and `walking` for a few steps after the change, like a real crossing) */
+function passing(X: (v: number) => number, Y: (v: number) => number, s: number): string[] {
+  return [
+    ellipse(X(31.5), Y(71.5), 4.4 * s, 4.4 * s, 14),
+    poly([[X(27), Y(78)], [X(34.5), Y(78)], [X(35), Y(93)], [X(27.5), Y(93)]]),
+    // arms close to the body, one slightly forward
+    poly([[X(33), Y(78.5)], [X(35.5), Y(79)], [X(37.5), Y(90)], [X(35), Y(90.5)]]),
+    poly([[X(27), Y(79)], [X(29.5), Y(79.5)], [X(28), Y(90.5)], [X(25.5), Y(90)]]),
+    // front leg straight down, rear leg bent back
+    poly([[X(31), Y(92)], [X(35), Y(92)], [X(35.5), Y(105)], [X(39.5), Y(105)], [X(39.5), Y(108)], [X(31.5), Y(108)]]),
+    poly([[X(27.5), Y(92)], [X(31.5), Y(92)], [X(29.5), Y(100)], [X(26), Y(108)], [X(22), Y(108)], [X(25.5), Y(99)]]),
+  ];
+}
+
+/** the crossing's beep, as a wordless jagged bubble with a note in it, beside the head (shown on walk) */
+function beep(p: Painter, x: number, y: number) {
+  const out = [[x - 52, y - 40], [x + 6, y - 50], [x + 58, y - 38], [x + 64, y + 4], [x + 50, y + 40], [x - 6, y + 46], [x - 30, y + 40], [x - 62, y + 58], [x - 46, y + 30], [x - 60, y + 2]] as [number, number][];
+  const inn = out.map(([a, b]) => [x + (a - x) * 0.86, y + (b - y) * 0.84] as [number, number]);
+  p.fill('ink', poly(out)).fill('figure', poly(inn));
+  // a quaver: head, stem, flag
+  p.fill('ink', [
+    ellipse(x - 10, y + 18, 13, 9.5, 12),
+    poly([[x - 0.5, y + 16], [x + 5, y + 16], [x + 5, y - 30], [x - 0.5, y - 30]]),
+    poly([[x + 5, y - 30], [x + 26, y - 14], [x + 22, y - 2], [x + 5, y - 14]]),
+  ]);
+}
+
 export function streetPlate(): string {
   const p = new Painter();
   const r = rng(73);
@@ -88,6 +116,20 @@ export function streetPlate(): string {
   p.fill('puddle', pools, 0.85);
   // a long puddle under the signal that catches its reflection
   p.fill('puddle', poly([[SIG_CX - 150, 700], [SIG_CX - 40, 676], [SIG_CX + 120, 684], [SIG_CX + 170, 712], [SIG_CX + 60, 760], [SIG_CX - 110, 748]]), 0.9);
+
+  // last drips: two rings spreading on the long puddle (animated in CSS; still rings in the still frame)
+  p.raw(`<g class="sec-footer__ripples"><ellipse class="sec-footer__ripple" cx="${SIG_CX + 20}" cy="716" rx="62" ry="9"/><ellipse class="sec-footer__ripple sec-footer__ripple--2" cx="${SIG_CX - 70}" cy="731" rx="48" ry="7"/></g>`);
+  // traffic on the far lane while the signal is red: long-exposure light trails (only in the stop state)
+  p.open(STOP + ' data-trails');
+  const trails: [Tone, number, number, number][] = [['warm', FAR + 18, 620, 10], ['lamp', FAR + 34, 820, 7], ['warm', FAR + 52, 540, 12]];
+  trails.forEach(([tone, y, len, w], i) => {
+    p.open(`class="sec-footer__car sec-footer__car--${i + 1}"`);
+    p.fill(tone, ink([[-len, y], [-len * 0.4, y - 1], [0, y]], 0.4, w * 0.6, w, 2), 0.9);
+    p.fill('lamp', ink([[-len * 0.7, y], [0, y]], 0.2, w * 0.2, w * 0.38, 2));
+    p.fill(tone, ink([[-len * 0.55, y + w + 4], [0, y + w + 3]], 0.3, 2, 3.4, 2), 0.55);
+    p.close();
+  });
+  p.close();
 
   // broken reflections straight under each light; the signal's swaps with its state
   reflections(p, [
@@ -132,11 +174,22 @@ export function streetPlate(): string {
   p.close();
   // state: go (walking figure lit cold on the dark lens; the red lens is dead)
   p.open(GO);
+  p.open('class="sec-footer__w1"');
   p.fill('rim', walking(X, Y, s), 1, 'sec-footer__lit');
+  p.close();
+  p.open('class="sec-footer__w2"');
+  p.fill('rim', passing(X, Y, s), 1, 'sec-footer__lit');
+  p.close();
   p.fill('rim', poly([[X(9), Y(66)], [X(18), Y(66)], [X(9), Y(78)]]), 0.3, 'sec-footer__lit');
   p.close();
   // visor hoods: hard ink wedges over each lens
   p.fill('ink', [poly([[X(3), Y(6)], [X(57), Y(6)], [X(63), Y(-4)], [X(-3), Y(-4)]]), poly([[X(3), Y(62)], [X(57), Y(62)], [X(63), Y(52)], [X(-3), Y(52)]])]);
+  // the beep bubble beside the head, on walk only
+  p.open(GO);
+  p.open('class="sec-footer__beep"');
+  beep(p, X(60) + 92, Y(58));
+  p.close();
+  p.close();
   return p.toString();
 }
 

@@ -186,6 +186,52 @@
   transform: skewX(var(--skew-btn));
 }
 [data-theme="morning"] .sec-tech__items li::before { background: var(--c-accent); }
+.sec-tech__items li > span { display: inline-block; }
+
+/* hover: the item is "selected" like a menu row: a hot slab slices in under it, the name steps right and
+   turns ink, the tick becomes an ink cursor. Transforms and a colour cut only; the row keeps its box. */
+.sec-tech__items li::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px 0 2px -4px;
+  background: var(--c-accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-snap) var(--ease-snap);
+  pointer-events: none;
+}
+.sec-tech__items li:hover::after { transform: scaleX(1); }
+.sec-tech__items li > span,
+.sec-tech__items li::before { transition: transform var(--dur-snap) var(--ease-settle), color 0s linear 60ms, background-color 0s linear 60ms; }
+.sec-tech__items li:hover > span { transform: translateX(7px); color: var(--c-on-accent); }
+.sec-tech__items li:hover::before { background: var(--c-on-accent); transform: skewX(var(--skew-btn)) scale(1.3, 1.1); }
+
+/* first sight: the list flicks in like a menu being drawn, row by row, top to bottom. Names are in place
+   and readable throughout; each row only jumps a few pixels (away from its tick) and the tick pops. */
+[data-motion="full"] .sec-tech__board[data-enter] .sec-tech__items li > span {
+  animation-name: sec-tech-flick;
+  animation-duration: 300ms;
+  animation-delay: calc(var(--n, 0) * 38ms + 60ms);
+  animation-fill-mode: backwards;
+}
+[data-motion="full"] .sec-tech__board[data-enter] .sec-tech__items li::before {
+  animation-name: sec-tech-tick;
+  animation-duration: 300ms;
+  animation-delay: calc(var(--n, 0) * 38ms + 60ms);
+  animation-fill-mode: backwards;
+}
+@keyframes sec-tech-flick {
+  0% { translate: 18px 0; animation-timing-function: steps(2, end); }
+  50% { translate: -4px 0; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 0; }
+}
+@keyframes sec-tech-tick {
+  0% { scale: 0 1; animation-timing-function: var(--ease-snap); }
+  45% { scale: 2.2 1.2; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1 1; }
+}
 
 /* ================================================================ the terminal */
 .sec-tech__term { position: relative; }
@@ -205,18 +251,21 @@
 }
 [data-theme="morning"] .sec-tech__term::before { opacity: 0; }
 
-.sec-tech__caption {
-  display: inline-block;
-  margin: 0 0 16px;
-  padding: 7px 14px 8px 16px;
-  font-size: var(--fs-small);
-  font-weight: var(--fw-strong);
-  line-height: 1.3;
-  background: var(--title-slab);
-  color: var(--title-text);
-  box-shadow: inset 4px 0 0 var(--c-accent);
+/* the caption lives in a paper chat bubble, indented so its lightning tail points down at the screen;
+   the reaction mark (typing dots, then ! or ? after each command) sits at the other end of the row */
+.sec-tech__term .sec-tech__bubble {
+  margin: 0 0 22px clamp(44px, 9%, 84px);
+  max-width: calc(100% - clamp(44px, 9%, 84px) - 112px);
+  font-size: var(--fs-body);
 }
-
+.sec-tech__caption { display: block; cursor: pointer; }
+.sec-tech__screen .sec-tech__react {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% - 10px);   /* stands on the edge: never over the title bar, at any text size */
+  right: 22px;
+  font-size: 1rem;
+}
 .sec-tech__screen {
   --scr-bg: var(--title-slab);
   --scr-fg: var(--title-text);
@@ -247,6 +296,9 @@
 .sec-tech__screen::after { z-index: -2; background: var(--c-accent); transform: translate(var(--off-l), var(--off-l)); }
 .sec-tech__screen :focus-visible { outline-color: var(--scr-key); }
 
+.sec-tech__bar,
+.sec-tech__log,
+.sec-tech__prompt { position: relative; }
 .sec-tech__bar {
   display: flex;
   align-items: center;
@@ -301,12 +353,75 @@
   caret-color: var(--c-accent);
 }
 .sec-tech__input:focus-visible { outline-offset: 0; }
+.sec-tech__field { position: relative; flex: 1; min-width: 0; display: flex; }
+
+/* ---- terminal life ---- */
+/* block cursor while the input is empty and unfocused (the native caret takes over on focus). It blinks
+   five times, once a second, the first time it is seen, then holds solid. */
+.sec-tech__cursor {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  width: 0.6em;
+  height: 1.1em;
+  margin-top: -0.55em;
+  font-size: 1rem;
+  background: var(--c-accent);
+  pointer-events: none;
+}
+.sec-tech__input:focus + .sec-tech__cursor { display: none; }
+[data-motion="full"] .sec-tech__term[data-enter] .sec-tech__cursor {
+  animation-name: sec-tech-blink;
+  animation-duration: 1s;
+  animation-iteration-count: 5;
+  animation-timing-function: steps(1, end);
+  animation-fill-mode: forwards;
+}
+@keyframes sec-tech-blink { 0%, 49% { opacity: 1; } 50%, 99% { opacity: 0; } 100% { opacity: 1; } }
+
+/* glow sweep: a hard double band of screen light crossing the glass, once when the terminal is first seen
+   and again on every command (the band remounts) */
+.sec-tech__fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: var(--scr-clip);
+  pointer-events: none;
+}
+.sec-tech__sweep { display: none; }
+[data-motion="full"] .sec-tech__term[data-enter] .sec-tech__sweep {
+  display: block;
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent 0 18%, color-mix(in srgb, var(--scr-key) 13%, transparent) 18% 52%, transparent 52% 62%, color-mix(in srgb, var(--scr-key) 9%, transparent) 62% 72%, transparent 72%);
+  transform: skewX(-24deg);
+  translate: -120% 0;
+  animation-name: sec-tech-sweep;
+  animation-duration: 760ms;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.2, 1);
+  animation-fill-mode: both;
+}
+@keyframes sec-tech-sweep { from { translate: -120% 0; } to { translate: 420% 0; } }
+
+/* reaction to a command: the screen takes a two-frame hit and its hard shadow kicks out and back */
+[data-motion="full"] .sec-tech__screen[data-run="a"] { animation: sec-tech-jolt-a 220ms both; }
+[data-motion="full"] .sec-tech__screen[data-run="b"] { animation: sec-tech-jolt-b 220ms both; }
+[data-motion="full"] .sec-tech__screen[data-run="a"]::after { animation: sec-tech-kick-a 360ms both; }
+[data-motion="full"] .sec-tech__screen[data-run="b"]::after { animation: sec-tech-kick-b 360ms both; }
+@keyframes sec-tech-jolt-a { 0% { translate: 0 0; animation-timing-function: steps(1, end); } 20% { translate: -4px 3px; animation-timing-function: steps(1, end); } 45% { translate: 3px -2px; animation-timing-function: steps(1, end); } 70%, 100% { translate: 0 0; } }
+@keyframes sec-tech-jolt-b { 0% { translate: 0 0; animation-timing-function: steps(1, end); } 20% { translate: -4px 3px; animation-timing-function: steps(1, end); } 45% { translate: 3px -2px; animation-timing-function: steps(1, end); } 70%, 100% { translate: 0 0; } }
+@keyframes sec-tech-kick-a { 0% { translate: 0 0; animation-timing-function: var(--ease-snap); } 30% { translate: 8px 8px; animation-timing-function: var(--ease-settle); } 100% { translate: 0 0; } }
+@keyframes sec-tech-kick-b { 0% { translate: 0 0; animation-timing-function: var(--ease-snap); } 30% { translate: 8px 8px; animation-timing-function: var(--ease-settle); } 100% { translate: 0 0; } }
 
 /* phones: the terminal bleeds to the screen edges; type is sized so the 44-column box fits;
    wider output (the 56-column job list) scrolls inside the log only */
 @media (max-width: 600px) {
   .sec-tech__side .sec-tech__term { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); max-width: none; }
-  .sec-tech__caption { margin-left: var(--gutter); }
+  .sec-tech__term .sec-tech__bubble { margin-left: calc(var(--gutter) + 38px); max-width: calc(100% - var(--gutter) * 2 - 38px - 5rem); font-size: 1.0625rem; }
+  .sec-tech__screen .sec-tech__react { right: var(--gutter); font-size: 0.9rem; }
   .sec-tech__screen { --scr-clip: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%); }
   .sec-tech__screen::after { transform: translate(0, var(--off-m)); }
   .sec-tech__log { font-size: clamp(10.5px, calc((100vw - 30px) / 26.8), 14px); padding: 14px 14px 8px; height: 20em; }

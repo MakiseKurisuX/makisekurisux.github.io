@@ -57,3 +57,62 @@
 }
 /* capitals with a diacritic stand taller: raise the slab over the accent */
 .et-title__word--accented::before { top: -0.16em; }
+
+/* ---- entrance (section titles only; the hero's opening drives its own title) ----
+   On first sight each word's slab slices in from the left, word by word, the letters snap across with it,
+   and the hot shadow punches out from behind the slab last. Letters are visible from the first frame.
+   With motion on, the shadow is drawn as a plate (::after) instead of a box-shadow so it can move with
+   transforms only; it sits exactly where the box-shadow would. Ghost titles keep ::after for their echo. */
+.et-title { --t-off: var(--off-m); }
+.et-title--s { --t-off: var(--off-s); }
+.et-title__word--2 { --i: 1; }
+.et-title__word--3 { --i: 2; }
+.et-title__word--4 { --i: 3; }
+.et-title__word--5 { --i: 4; }
+.et-title__word--6 { --i: 5; }
+[data-motion="full"] .et-title:not(.et-title--hero):not(.et-title--ghost) .et-title__word::before { box-shadow: none; transform-origin: 0 50%; }
+[data-motion="full"] .et-title:not(.et-title--hero):not(.et-title--ghost) .et-title__word::after {
+  content: "";
+  position: absolute;
+  z-index: -3;
+  inset: 0;
+  background: var(--title-ghost);
+  transform: skewX(-8deg);
+  transform-origin: 0 50%;
+  translate: var(--t-off) var(--t-off);
+  pointer-events: none;
+}
+[data-motion="full"] .et-title:not(.et-title--hero):not(.et-title--ghost) .et-title__word--accented::after { top: -0.16em; }
+
+[data-motion="full"] .et-title[data-enter]:not(.et-title--hero) .et-title__word,
+[data-motion="full"] .et-title[data-enter]:not(.et-title--hero) .et-title__word::before,
+[data-motion="full"] .et-title[data-enter]:not(.et-title--hero):not(.et-title--ghost) .et-title__word::after {
+  animation-duration: 440ms;
+  animation-delay: calc(var(--i, 0) * 90ms);
+  animation-fill-mode: backwards;
+  animation-timing-function: linear;
+}
+[data-motion="full"] .et-title[data-enter]:not(.et-title--hero) .et-title__word { animation-name: et-title-word; }
+[data-motion="full"] .et-title[data-enter]:not(.et-title--hero) .et-title__word::before { animation-name: et-title-slab; }
+[data-motion="full"] .et-title[data-enter]:not(.et-title--hero):not(.et-title--ghost) .et-title__word::after { animation-name: et-title-shadow; animation-duration: 620ms; }
+
+/* letters: thrown in from the left, snap past, settle */
+@keyframes et-title-word {
+  0% { translate: -0.42em 0; scale: 1.05 0.94; animation-timing-function: var(--ease-snap); }
+  40% { translate: 0.07em 0; scale: 0.99 1.03; animation-timing-function: var(--ease-settle); }
+  100% { translate: 0 0; scale: 1 1; }
+}
+/* slab: a blade slicing open from its left edge */
+@keyframes et-title-slab {
+  0% { scale: 0.06 1; animation-timing-function: var(--ease-snap); }
+  42% { scale: 1.06 1; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1 1; }
+}
+/* shadow: hidden behind the slab while it slices, then punches out past its mark and settles */
+@keyframes et-title-shadow {
+  0% { scale: 0.06 1; translate: 0 0; animation-timing-function: var(--ease-snap); }
+  30% { scale: 1.06 1; translate: 0 0; animation-timing-function: steps(1, end); }
+  46% { scale: 1 1; translate: 0 0; animation-timing-function: var(--ease-snap); }
+  62% { scale: 1 1; translate: calc(var(--t-off) * 2.4) calc(var(--t-off) * 2.4); animation-timing-function: var(--ease-settle); }
+  100% { scale: 1 1; translate: var(--t-off) var(--t-off); }
+}
