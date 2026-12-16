@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "/static/css/main.b5ca02ed.css",
-    "main.js": "/static/js/main.054972f8.js",
+    "main.css": "/static/css/main.2917add4.css",
+    "main.js": "/static/js/main.7c808627.js",
     "static/media/Thumbnail.jpg": "/static/media/Thumbnail.d77ae77b6ed9119c585f.jpg",
     "static/media/PokemonChampions.webp": "/static/media/PokemonChampions.de8588a9c573e1cbd1bc.webp",
     "index.html": "/index.html",
-    "main.b5ca02ed.css.map": "/static/css/main.b5ca02ed.css.map",
-    "main.054972f8.js.map": "/static/js/main.054972f8.js.map"
+    "main.2917add4.css.map": "/static/css/main.2917add4.css.map",
+    "main.7c808627.js.map": "/static/js/main.7c808627.js.map"
   },
   "entrypoints": [
-    "static/css/main.b5ca02ed.css",
-    "static/js/main.054972f8.js"
+    "static/css/main.2917add4.css",
+    "static/js/main.7c808627.js"
   ]
 }
