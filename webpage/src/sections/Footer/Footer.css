@@ -1,0 +1,163 @@
+/* ===== Footer: the kerb, the last shot (prefix .sec-footer) ===== */
+.sec-footer {
+  --pdist: 10vh;
+  /* stage shift for the set, in px: slides the far kerb so the signal sits left of the links (landscape)
+     or above them (portrait) */
+  --stage: 0px;
+  --stage-y: 6.4vw;
+  min-height: calc(clamp(540px, 74vh, 760px) + 6vw);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- the set ---- */
+.sec-footer__set,
+.sec-footer__rig,
+.sec-footer__cam {
+  position: absolute;
+  inset: 0;
+}
+.sec-footer__rig { transform: rotate(var(--cant)) scale(1.18); }
+.sec-footer__cam { transform: translate(var(--stage), var(--stage-y)); }
+
+/* the signal's two states: walking is the static default; "stop" exists only for the one change */
+.sec-footer__stop { display: none; }
+.sec-footer__set[data-signal="stop"] .sec-footer__stop { display: inline; }
+.sec-footer__set[data-signal="stop"] .sec-footer__go { display: none; }
+/* the lit walking figure: the street's cold light, never a second hot accent */
+.sec-footer__gs { stop-color: color-mix(in srgb, var(--sc-rim) 42%, transparent); }
+[data-theme="morning"] .sec-footer .sec-footer__lit { fill: var(--sc-glass); }
+[data-theme="morning"] .sec-footer__gs { stop-color: color-mix(in srgb, var(--sc-glass) 30%, transparent); }
+
+/* ---- content: three loud contact slabs and the closing line ---- */
+.sec-footer .et-frame__content {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(28px, 5vh, 56px);
+  padding-block: calc(clamp(64px, 10vh, 112px) + 3vw) clamp(40px, 6vh, 64px);
+}
+
+.sec-footer__links {
+  list-style: none;
+  margin: 0;
+  padding: 0 calc(var(--off-l) + 16px) 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(12px, 1.8vh, 20px);
+  font-family: var(--font-display);
+  font-size: clamp(46px, 6.4vw, 104px);
+  transform: rotate(var(--cant));
+  transform-origin: 100% 50%;
+}
+/* stepped like cut-in subtitles */
+.sec-footer__item--linkedin { margin-right: 0.55em; }
+.sec-footer__item--email { margin-right: 0.18em; }
+
+.sec-footer__link {
+  --slab: var(--title-slab);
+  --fg: var(--title-text);
+  --shadow: var(--c-accent);
+  --off: var(--off-l);
+  position: relative;
+  display: inline-block;
+  color: var(--fg);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: var(--track-display);
+  line-height: 0.9;
+  background: linear-gradient(var(--title-keyline) 0 var(--ink-mid), var(--slab) var(--ink-mid));
+  transform: skewX(var(--skew-btn));
+  box-shadow: var(--off) var(--off) 0 var(--shadow);
+  /* the colour flip lands on the snap, as a cut */
+  transition: color 0s var(--ease-cut) var(--dur-anticipate), background 0s var(--ease-cut) var(--dur-anticipate), box-shadow 0s var(--ease-cut) var(--dur-anticipate);
+}
+.sec-footer__face {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  min-height: 44px;
+  padding: 0.14em 0.34em 0.08em 0.26em;
+  transform: skewX(calc(var(--skew-btn) * -1));
+}
+.sec-footer__icon { width: 0.46em; height: 0.46em; flex: none; margin-top: -0.04em; }
+.sec-footer__label { display: block; }
+
+/* speed lines streaking behind on the snap */
+.sec-footer__link::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 28%;
+  width: 1.1em;
+  height: 4px;
+  margin-right: 12px;
+  background: var(--c-text);
+  box-shadow: 0.3em 0.3em 0 var(--c-text), -0.2em 0.18em 0 var(--c-accent);
+  opacity: 0;
+  transform-origin: right;
+  pointer-events: none;
+}
+
+.sec-footer__link:hover,
+.sec-footer__link:focus-visible {
+  --slab: var(--c-accent);
+  --fg: var(--c-on-accent);
+  --shadow: var(--title-slab);
+}
+.sec-footer__link:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 6px; }
+[data-motion="full"] .sec-footer__link:hover,
+[data-motion="full"] .sec-footer__link:focus-visible { animation: sec-footer-dash 480ms linear forwards; }
+[data-motion="full"] .sec-footer__link:hover::before,
+[data-motion="full"] .sec-footer__link:focus-visible::before { animation: sec-footer-lines 480ms linear forwards; }
+[data-motion="reduce"] .sec-footer__link:hover,
+[data-motion="reduce"] .sec-footer__link:focus-visible { transform: skewX(var(--skew-btn)) translateX(8px); transition: none; }
+/* press: the slab drives into its own shadow */
+.sec-footer__link:active {
+  animation: none !important;
+  transform: skewX(var(--skew-btn)) translate(calc(var(--off-l) - 2px), calc(var(--off-l) - 2px));
+  --off: 2px;
+  transition: none;
+}
+
+/* anticipation 0-19% (pull back, compress), snap 19-46% (overshoot), settle 46-100% */
+@keyframes sec-footer-dash {
+  0% { transform: skewX(var(--skew-btn)) translateX(0); animation-timing-function: var(--ease-anticipate); }
+  19% { transform: skewX(var(--skew-btn)) translateX(-8px) scaleX(0.97); animation-timing-function: var(--ease-snap); }
+  46% { transform: skewX(var(--skew-btn)) translateX(16px) scaleX(1.03); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  100% { transform: skewX(var(--skew-btn)) translateX(9px); }
+}
+@keyframes sec-footer-lines {
+  0%, 30% { opacity: 0; transform: translateX(0) scaleX(0.2); }
+  48% { opacity: 1; transform: translateX(0) scaleX(1); }
+  100% { opacity: 0; transform: translateX(-0.3em) scaleX(0.5); }
+}
+
+.sec-footer__copy {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
+  letter-spacing: 0.02em;
+}
+.sec-footer__copy > span {
+  display: inline-block;
+  padding: 0.45em 0.8em;
+  background: var(--title-slab);
+  color: var(--title-text);
+}
+
+/* ---- portrait and phones: signal above, links below ---- */
+@media (max-aspect-ratio: 1/1) {
+  .sec-footer { --stage: 22vw; min-height: clamp(560px, 70vh, 820px); }
+  .sec-footer .et-frame__content { justify-content: flex-end; }
+  .sec-footer__links { font-size: clamp(46px, 8.6vw, 96px); }
+}
+@media (max-width: 600px) {
+  .sec-footer { --stage: 70vw; --stage-y: 4px; min-height: 664px; }
+  .sec-footer__links { font-size: clamp(38px, 12vw, 58px); }
+  .sec-footer__item--linkedin { margin-right: 0.4em; }
+}

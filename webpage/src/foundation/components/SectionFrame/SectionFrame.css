@@ -1,0 +1,29 @@
+.et-frame {
+  --frame-bg: var(--c-page);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--frame-bg);
+  color: var(--c-text);
+}
+.et-frame__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  pointer-events: none;
+}
+.et-frame__content {
+  position: relative;
+  z-index: var(--z-content);
+  padding: var(--cut-clear) var(--gutter) var(--cut-clear-end);
+  max-width: calc(1280px + 2 * var(--gutter));
+  margin: 0 auto;
+}
+/* base tone per shot (what shows before/behind the art) */
+.et-frame--street { --frame-bg: var(--sc-sky0); }
+.et-frame--voiddeck { --frame-bg: var(--sc-deep); }
+.et-frame--platform { --frame-bg: var(--sc-body); }
+.et-frame--rooftop { --frame-bg: var(--sc-sky1); }
+.et-frame--overpass { --frame-bg: var(--sc-mid); }
+.et-frame--kerb { --frame-bg: var(--sc-wet); }

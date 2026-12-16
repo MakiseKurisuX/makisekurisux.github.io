@@ -1,0 +1,47 @@
+/* Slab: an opaque, cut-shape panel with a hard shadow that follows the cut. Never translucent glass. */
+.et-slab {
+  --slab-bg: var(--c-surface);
+  --slab-fg: var(--c-text);
+  --slab-shadow: var(--c-accent);
+  --slab-key: transparent;
+  --slab-clip: none;
+  --slab-off: var(--off-l);
+  position: relative;
+  isolation: isolate;
+  color: var(--slab-fg);
+  padding: clamp(20px, 3vw, 36px) clamp(20px, 3.2vw, 40px);
+}
+.et-slab::before,
+.et-slab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--slab-clip);
+  pointer-events: none;
+}
+.et-slab::before {
+  z-index: -1;
+  background: linear-gradient(90deg, var(--slab-key) 0 var(--ink-slab), var(--slab-bg) var(--ink-slab));
+}
+.et-slab::after {
+  z-index: -2;
+  background: var(--slab-shadow);
+  transform: translate(var(--slab-off), var(--slab-off));
+}
+
+.et-slab--surface { --slab-bg: var(--c-surface); --slab-fg: var(--c-text); }
+.et-slab--surface-2 { --slab-bg: var(--c-surface-2); --slab-fg: var(--c-text); }
+.et-slab--ink { --slab-bg: var(--title-slab); --slab-fg: var(--title-text); }
+.et-slab--accent { --slab-bg: var(--c-accent); --slab-fg: var(--c-on-accent); --slab-shadow: var(--c-shadow); }
+
+.et-slab--shadow-accent { --slab-shadow: var(--c-accent); }
+.et-slab--shadow-ink { --slab-shadow: var(--c-shadow); }
+.et-slab--shadow-none::after { display: none; }
+
+.et-slab--key-accent { --slab-key: var(--c-accent); padding-left: calc(clamp(20px, 3.2vw, 40px) + var(--ink-slab)); }
+.et-slab--key-rim { --slab-key: var(--c-rim); padding-left: calc(clamp(20px, 3.2vw, 40px) + var(--ink-slab)); }
+
+.et-slab--cut-chamfer { --slab-clip: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px)); }
+.et-slab--cut-notch { --slab-clip: polygon(0 0, 100% 0, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%, 0 62%, 12px 58%, 0 54%); }
+.et-slab--cut-slant { --slab-clip: polygon(0 18px, 100% 0, 100% calc(100% - 18px), 0 100%); }
+.et-slab--cut-slant { padding-top: calc(clamp(20px, 3vw, 36px) + 12px); padding-bottom: calc(clamp(20px, 3vw, 36px) + 12px); }

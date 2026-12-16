@@ -1,0 +1,275 @@
+/* Experience: "Professional Journey" (prefix .sec-work). Owned by the Experience section builder.
+   Shot: an elevated MRT platform at night. The jobs are stops on one line, newest first:
+   the company is the loudest thing (Anton on a canted ink slab), the dates are the strong second
+   (Anton on an ink strip with an accent keyline), the bullets sit on plain upright panels. */
+
+.sec-work {
+  --trk: 18px;                          /* width of the line (rails) */
+  --trk-gap: 12px;                      /* line → content */
+  --co: clamp(54px, 7vw, 104px);        /* company size, set per tier */
+}
+
+/* ---------------------------------------------------------------- backdrop
+   The section is very tall, so the painted platform is a sticky plate: it holds the frame while the
+   list scrolls past (the content plane moves, the set stays), and the station layer pans along the
+   platform with the scroll. No stretching, and it never runs out. */
+.sec-work__hold {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  overflow: clip;
+}
+.sec-work__plate { position: absolute; inset: 0; }
+.sec-work__pan {
+  right: -14%;
+  translate: -6% 0;
+}
+
+/* ---------------------------------------------------------------- title */
+.sec-work__title { margin-bottom: clamp(56px, 7vw, 112px); }
+
+/* ---------------------------------------------------------------- the line */
+.sec-work__line {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 1120px;
+}
+.sec-work__stop {
+  position: relative;
+  padding: 0 0 clamp(64px, 9vw, 136px) calc(var(--trk) + var(--trk-gap));
+  --mk-y: calc(var(--co) * 0.5);
+}
+.sec-work__stop:last-child { padding-bottom: 28px; }
+.sec-work__stop--t2 { --co: clamp(44px, 5.2vw, 76px); }
+.sec-work__stop--t3 { --co: clamp(38px, 4.2vw, 60px); }
+
+/* rails, sleepers and a dim third rail; the hot rail and the stop marker sit on top */
+.sec-work__track {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--trk);
+  background:
+    linear-gradient(90deg,
+      transparent 8%, var(--sc-lit) 8% 14%, var(--c-ink) 14% 26%, transparent 26%,
+      transparent 74%, var(--sc-lit) 74% 80%, var(--c-ink) 80% 92%, transparent 92%),
+    linear-gradient(90deg, transparent 44%, var(--sc-mid) 44% 56%, transparent 56%),
+    repeating-linear-gradient(180deg, var(--c-ink) 0 5px, transparent 5px 18px);
+}
+.sec-work__hot {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-left: -3px;
+  background: var(--c-accent);
+  transform-origin: 50% 0;
+}
+/* the stop: a canted sleeper that runs from the line into the company slab */
+.sec-work__marker {
+  position: absolute;
+  left: -6px;
+  top: var(--mk-y);
+  width: calc(var(--trk) + var(--trk-gap) + 18px);
+  height: 18px;
+  margin-top: -9px;
+  background: var(--c-ink);
+  box-shadow: inset 0 0 0 2px var(--c-rim);
+  clip-path: polygon(0 22%, 100% 0, 100% 78%, 0 100%);
+}
+.sec-work__marker::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c-accent);
+}
+/* the end of the line: a buffer stop under the oldest job */
+.sec-work__stop:last-child .sec-work__track::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: 0;
+  height: 14px;
+  background: var(--c-ink);
+  box-shadow: 0 -4px 0 var(--c-accent);
+}
+
+/* ---------------------------------------------------------------- company (the loudest thing) */
+.sec-work__company {
+  position: relative;
+  /* line-height covers the slab's painted height, so wrapped slabs and the role line never collide */
+  margin: calc(var(--co) * -0.21) 0 calc(var(--co) * 0.08 + var(--off-l) + 6px);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--co);
+  line-height: 1.5;
+  letter-spacing: var(--track-display);
+  color: var(--title-text);
+  transform: rotate(var(--cant));
+  transform-origin: 0 100%;
+}
+.sec-work__name {
+  padding: 0.1em 0.22em 0.02em;
+  background: var(--title-slab);
+  border-top: var(--ink-mid) solid var(--title-keyline);
+  box-shadow: var(--off-m) var(--off-m) 0 var(--c-accent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.sec-work__stop--t1 .sec-work__name { box-shadow: var(--off-l) var(--off-l) 0 var(--c-accent); }
+.sec-work__parent {
+  display: table;
+  margin-top: 0.42em;
+  padding: 0.14em 0.4em 0.08em;
+  font-size: clamp(20px, 0.4em, 30px);
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+  background: var(--title-slab);
+  box-shadow: var(--off-s) var(--off-s) 0 var(--c-shadow);
+}
+/* the newest stop: the slab itself is hot */
+.sec-work__stop--now .sec-work__name {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border-top-color: var(--title-slab);
+  box-shadow: var(--off-l) var(--off-l) 0 var(--title-slab);
+}
+
+/* ---------------------------------------------------------------- role and dates */
+.sec-work__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.sec-work__meta p { margin: 0; }
+.sec-work__role > span {
+  display: inline;
+  padding: 0.22em 0.55em 0.26em;
+  line-height: 1.75;
+  background: var(--title-slab);
+  color: var(--title-text);
+  font-size: var(--fs-lead);
+  font-weight: var(--fw-heavy);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.sec-work__when > span {
+  display: inline-block;
+  padding: 0.16em 0.5em 0.1em 0.45em;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.3vw, 32px);
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: var(--title-slab);
+  color: var(--title-text);
+  border-left: var(--ink-slab) solid var(--c-accent);
+  transform: skewX(var(--skew-btn));
+}
+
+/* ---------------------------------------------------------------- bullets panel (plain, upright) */
+.sec-work__panel { max-width: 46rem; }
+.sec-work__bullets { list-style: none; margin: 0; padding: 0; }
+.sec-work__bullets > li {
+  position: relative;
+  padding-left: 22px;
+  margin: 0 0 0.6em;
+  line-height: 1.55;
+}
+.sec-work__bullets > li:last-child { margin-bottom: 0; }
+.sec-work__bullets > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 9px;
+  height: 9px;
+  background: var(--c-accent);
+  transform: skewX(var(--skew-btn));
+}
+.sec-work__tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------------------------------------------------------------- wide: two columns per stop */
+@media (min-width: 768px) {
+  .sec-work { --trk: 40px; --trk-gap: 26px; }
+  .sec-work__line { padding-right: clamp(40px, 12vw, 200px); }
+}
+@media (min-width: 1024px) {
+  /* keep the line clear of the fixed social rail at the left edge */
+  .sec-work__line { padding-right: 0; margin-left: max(0px, calc(88px - var(--gutter))); }
+  .sec-work__stop {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "co panel" "meta panel" ". panel";
+    column-gap: clamp(28px, 3vw, 48px);
+    align-items: start;
+  }
+  /* sized so "GIC Pte. Ltd." fits its column; the bullets start level with the name */
+  .sec-work__stop--t1 { --co: clamp(54px, 5.8vw, 86px); }
+  .sec-work__stop--t3 { max-width: 1040px; }
+  .sec-work__company { grid-area: co; }
+  .sec-work__meta { grid-area: meta; margin-bottom: 0; }
+  .sec-work__panel { grid-area: panel; }
+  .sec-work__stop--t1 .sec-work__panel,
+  .sec-work__stop--t2 .sec-work__panel,
+  .sec-work__stop--t3 .sec-work__panel { margin-top: calc(var(--co) * -0.1); }
+}
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 600px) {
+  .sec-work__stop { padding-bottom: 56px; }
+  .sec-work__parent { font-size: 0.5em; }
+  .sec-work__bullets > li { padding-left: 18px; }
+  .sec-work .et-slab { padding: 18px 16px 20px; }
+}
+
+/* ---------------------------------------------------------------- signature motion
+   The hot rail runs down the line with the scroll and each stop's sleeper cuts to hot as the
+   rail reaches it. The composed default (and reduced motion) is the finished frame: every
+   stop lit, the rail live end to end. Decorative only; no content waits on it. */
+@supports (animation-timeline: view()) {
+  [data-motion="full"] .sec-work__stop { view-timeline: --sec-work-stop block; }
+  [data-motion="full"] .sec-work__hot {
+    animation-name: sec-work-hot;
+    animation-timing-function: steps(14, end);
+    animation-fill-mode: both;
+    animation-duration: auto;
+    animation-timeline: --sec-work-stop;
+    animation-range: cover 50vh cover calc(100% - 50vh);
+  }
+  [data-motion="full"] .sec-work__marker::after {
+    animation-name: sec-work-ignite;
+    animation-timing-function: steps(1, end);
+    animation-fill-mode: both;
+    animation-duration: auto;
+    animation-timeline: --sec-work-stop;
+    animation-range: cover calc(50vh + var(--mk-y) - 8px) cover calc(50vh + var(--mk-y));
+  }
+  [data-motion="full"] .sec-work__pan {
+    animation-name: sec-work-pan;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-duration: auto;
+    animation-timeline: --et-frame;
+    animation-range: cover 0% cover 100%;
+  }
+}
+@keyframes sec-work-hot { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes sec-work-ignite { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sec-work-pan { from { translate: 0 0; } to { translate: -12% 0; } }

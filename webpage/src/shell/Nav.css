@@ -1,0 +1,88 @@
+.et-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-nav);
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px clamp(16px, 4vw, 64px);
+  pointer-events: none;
+}
+.et-nav__bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 26px);
+  padding: 0 6px 0 20px;
+  background: var(--c-ink);
+  color: #f4f0e6;
+  box-shadow: 5px 5px 0 var(--c-accent);
+  pointer-events: auto;
+}
+[data-theme="morning"] .et-nav__bar { color: #f7f3ea; }
+.et-nav__list { list-style: none; display: flex; gap: clamp(14px, 2.4vw, 34px); margin: 0; padding: 0; }
+.et-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: var(--fs-label);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: inherit;
+}
+.et-nav__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 3px;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.et-nav__link[aria-current="true"]::after { transform: scaleX(1); }
+[data-motion="full"] .et-nav__link:hover::after { animation: et-nav-wipe 300ms forwards; }
+[data-motion="reduce"] .et-nav__link:hover::after { transform: scaleX(1); }
+/* anticipation (a hold), snap past the end, settle back */
+@keyframes et-nav-wipe {
+  0%, 25% { transform: scaleX(0); animation-timing-function: var(--ease-snap); }
+  65% { transform: scaleX(1.12); animation-timing-function: var(--ease-settle); }
+  100% { transform: scaleX(1); }
+}
+.et-nav__link:focus-visible { outline-color: var(--c-rim); outline-offset: 2px; }
+[data-theme="morning"] .et-nav__link:focus-visible,
+[data-theme="morning"] .et-nav__theme:focus-visible { outline-color: #ffb27a; }
+
+.et-nav__theme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.et-nav__theme .et-icon { transition: transform var(--dur-settle) var(--ease-settle); }
+.et-nav__theme:hover .et-icon { transform: rotate(-20deg) scale(1.12); }
+.et-nav__theme:hover { color: var(--c-accent); }
+
+@media (max-width: 600px) {
+  .et-nav { padding: 0; }
+  .et-nav__bar { flex: 1; justify-content: space-between; padding: 0 2px 0 12px; box-shadow: 0 4px 0 var(--c-accent); }
+  .et-nav__list { flex: 1; justify-content: space-between; gap: 6px; }
+  .et-nav__link { font-size: 11.5px; letter-spacing: 0.06em; }
+}
+@media (max-width: 350px) {
+  .et-nav__link { font-size: 10.5px; letter-spacing: 0.02em; }
+}
+
+/* Relight wipe (View Transitions): the new lighting state slices in on the house cant. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: et-relight var(--dur-wipe) cubic-bezier(0.7, 0, 0.2, 1) both; }
+@keyframes et-relight {
+  from { clip-path: polygon(110% 0, 130% 0, 110% 100%, 90% 100%); }
+  to { clip-path: polygon(-30% 0, 130% 0, 110% 100%, -50% 100%); }
+}

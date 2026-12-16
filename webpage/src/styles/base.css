@@ -1,0 +1,99 @@
+/* Base: reset, body type, focus, helpers. Plain and readable; style lives in headings, art and framing. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--c-page);
+  color: var(--c-text);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* sticky nav height + breathing room for #hash targets */
+  scroll-padding-top: 76px;
+}
+html[data-motion="full"] { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--c-page);
+  color: var(--c-text);
+  font: var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+p { margin: 0 0 1em; }
+ul, ol { margin: 0; padding: 0; }
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: inherit; font-size: inherit; line-height: var(--lh-tight); }
+figure { margin: 0; }
+
+::selection { background: var(--c-accent); color: var(--c-on-accent); }
+
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+}
+:focus:not(:focus-visible) { outline: none; }
+
+/* ---- helpers ---- */
+.vh {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.nowrap { white-space: nowrap; }
+
+/* Body text link: paper text, accent underline, snap on hover. */
+.et-textlink {
+  color: var(--c-text);
+  font-weight: var(--fw-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--c-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.et-textlink:hover { text-decoration-thickness: 4px; }
+
+/* Skip-to-content link (keyboard first stop). */
+.et-skiplink {
+  position: fixed;
+  z-index: var(--z-skip);
+  left: var(--sp-4);
+  top: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  font-weight: var(--fw-heavy);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--fs-label);
+  text-decoration: none;
+  box-shadow: var(--off-s) var(--off-s) 0 var(--c-shadow);
+  transform: translateY(-200%);
+}
+.et-skiplink:focus { transform: none; }
+
+/* main landmark is the skip target; it must not show a focus ring box */
+main:focus { outline: none; }
+
+/* Reduced motion: no transitions or keyframe animations anywhere unless a component opts in deliberately. */
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

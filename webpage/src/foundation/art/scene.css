@@ -1,0 +1,82 @@
+@import './scene-tones.css';
+
+/* ---- art primitives ---- */
+.et-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* A parallax layer. --depth is "how far away": 1 = sky (lags most), 0 = on the content plane, < 0 = foreground. */
+.et-layer {
+  position: absolute;
+  inset: calc(var(--pdist, 18vh) * -1) 0;
+  pointer-events: none;
+}
+
+/* Scroll-driven parallax: compositor-only, no JS, no scroll listeners. Browsers without scroll timelines
+   (and reduced motion) get the static composed frame, which is the designed state. */
+@supports (animation-timeline: view()) {
+  [data-motion="full"] .et-frame,
+  [data-motion="full"] .et-parallax-root {
+    view-timeline: --et-frame block;
+  }
+  [data-motion="full"] .et-layer {
+    /* longhands only: the minifier moves an `animation` shorthand last, which resets the timeline */
+    animation-name: et-parallax;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-duration: auto;
+    animation-timeline: --et-frame;
+    animation-range: cover 0% cover 100%;
+  }
+  [data-motion="full"] .et-parallax-root--top .et-layer {
+    animation-name: et-parallax-top;
+    animation-range: exit 0% exit 100%;
+  }
+}
+@keyframes et-parallax {
+  from { translate: 0 calc(var(--depth, 0) * var(--pdist, 18vh) * -1); }
+  to { translate: 0 calc(var(--depth, 0) * var(--pdist, 18vh)); }
+}
+@keyframes et-parallax-top {
+  from { translate: 0 0; }
+  to { translate: 0 calc(var(--depth, 0) * var(--pdist, 18vh) * 2); }
+}
+
+/* ---- light pools (SVG radial gradients drawn by glow()) ---- */
+.sg-lamp { stop-color: var(--sc-glow-lamp); }
+.sg-signal { stop-color: var(--sc-glow-signal); }
+
+/* ---- rain: two tiled sheets of hand-placed streaks; transform-only loop, paused offscreen ---- */
+.et-rain {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: -420px;
+  bottom: 0;
+  opacity: var(--sc-rain-opacity);
+  pointer-events: none;
+  will-change: transform;
+  animation: et-rain 0.5s linear infinite;
+}
+.et-rain--far {
+  background-size: 180px 400px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='400'%3E%3Cg stroke='%23fff' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M12 10v38M60 140v30M101 60v44M150 230v36M30 280v40M128 330v30M80 380v18M168 20v26M45 190v24M116 170v34'/%3E%3C/g%3E%3C/svg%3E");
+  filter: none;
+}
+.et-rain--near {
+  background-size: 300px 400px;
+  animation-duration: 0.34s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M20 30v70M170 180v60M260 90v80M90 300v70M230 330v50'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* rain tint: night streaks are cool, morning drips are white and sparse */
+[data-theme="night"] .et-rain--far { opacity: calc(var(--sc-rain-opacity) * 0.8); }
+[data-theme="morning"] .et-rain--far { opacity: 0; }
+@keyframes et-rain { from { transform: translateY(0); } to { transform: translateY(400px); } }
+[data-offscreen] .et-rain,
+.et-rain[data-offscreen] { animation-play-state: paused; }
+[data-motion="reduce"] .et-rain { animation: none; will-change: auto; }

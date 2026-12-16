@@ -1,0 +1,261 @@
+/* Interests section styles (prefix: .sec-interests). Owned by the Interests section builder.
+   The overpass: story on an opaque slab at left, the articles as hard strips at right, the bridge's
+   roof and rail framing the junction far below in the gap between them. */
+
+.sec-interests {
+  --pdist: 9vh;
+}
+.sec-interests .et-frame__content {
+  padding-top: var(--cut-clear);
+  padding-bottom: var(--cut-clear-end);
+}
+
+/* ---- art: below 1024 the column gets long, so the set is shown whole as a band across the top of the shot
+   (exact aspect, no crop) and ends in the bridge's dark parapet, which continues as the frame's base tone ---- */
+@media (max-width: 1023px) {
+  .sec-interests { --frame-bg: var(--sc-ink); }
+  .sec-interests .sec-interests__art { bottom: auto; right: auto; height: 640px; width: 1024px; max-width: none; left: calc(50% - 512px); }
+}
+@media (max-width: 600px) {
+  .sec-interests .sec-interests__art { left: calc(50% - 730px); top: -16px; }
+}
+
+/* ---- title ---- */
+.sec-interests__title { margin: 0 0 clamp(36px, 5vw, 72px); }
+
+/* ---- layout ---- */
+.sec-interests__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(56px, 8vw, 88px);
+}
+@media (min-width: 1024px) {
+  .sec-interests__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(40px, 6vw, 112px);
+    align-items: end;
+  }
+  /* the right column starts low: the junction and its signal show above it */
+  .sec-interests__articles { padding-top: clamp(120px, 12vw, 180px); }
+}
+@media (min-width: 601px) and (max-width: 1023px) {
+  .sec-interests__story { max-width: 640px; }
+  .sec-interests__articles { width: min(100%, 540px); justify-self: end; }
+}
+
+/* ---- the story ---- */
+.sec-interests__story {
+  position: relative;
+  max-width: 700px;
+}
+.sec-interests__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+.sec-interests__vgc { margin: 0 0 -0.38em 12px; }
+.sec-interests__slab {
+  --cut: polygon(0 34px, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(58px, 6vw, 74px) clamp(22px, 3.4vw, 44px) clamp(28px, 3vw, 40px) calc(clamp(22px, 3.4vw, 44px) + var(--ink-slab));
+  color: var(--c-text);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.sec-interests__slab::before,
+.sec-interests__slab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--cut);
+  pointer-events: none;
+}
+/* cold rim keyline down the left edge, then the opaque surface */
+.sec-interests__slab::before {
+  z-index: -1;
+  background: linear-gradient(90deg, var(--c-rim) 0 var(--ink-slab), var(--c-surface) var(--ink-slab));
+}
+.sec-interests__slab::after {
+  z-index: -2;
+  background: var(--c-accent);
+  transform: translate(var(--off-l), var(--off-l));
+}
+.sec-interests__slab p { margin: 0; max-width: var(--measure); }
+.sec-interests__slab p + p { margin-top: 1em; }
+
+/* the logo: a canted paper insert hanging over the slab's top-right corner */
+.sec-interests__logo {
+  position: relative;
+  flex: none;
+  z-index: 2;
+  width: clamp(118px, 13vw, 184px);
+  aspect-ratio: 1 / 1;
+  margin: 0 clamp(-12px, -1vw, 0px) -44px 0;
+  isolation: isolate;
+  transform: rotate(var(--cant-counter));
+}
+.sec-interests__logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-accent);
+  transform: translate(var(--off-m), var(--off-m));
+}
+.sec-interests__logo-paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  border: var(--ink-heavy) solid var(--title-slab);
+  background: var(--title-text);
+}
+.sec-interests__logo img,
+.sec-interests__logo-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sec-interests__logo img { opacity: 0; }
+.sec-interests__logo.is-loaded img { opacity: 1; }
+[data-motion="full"] .sec-interests__logo.is-loaded img { animation: sec-interests-cut 260ms steps(2, end); }
+@keyframes sec-interests-cut { 0% { opacity: 0; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+.sec-interests__logo-fallback {
+  background: repeating-linear-gradient(-60deg, var(--sc-deep) 0 6px, var(--sc-mid) 6px 9px), var(--sc-mid);
+}
+
+/* ---- the articles ---- */
+.sec-interests__articles {
+  position: relative;
+  isolation: isolate;
+}
+.sec-interests__articles-title { margin: 0 0 var(--sp-5) 6px; }
+.sec-interests__intro {
+  margin: 0 0 var(--sp-6);
+  max-width: 46ch;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+/* the intro sits on an ink strip, like a cut-in subtitle */
+.sec-interests__intro > span {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0.22em 0.55em 0.28em;
+  background: var(--title-slab);
+  color: var(--title-text);
+}
+.sec-interests__links {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 4px;
+  display: grid;
+  gap: var(--sp-5);
+}
+.sec-interests__links li:nth-child(2) { margin-left: clamp(12px, 2vw, 28px); }
+
+/* a strip: skewed ink slab with a hard accent shadow; hover = anticipation, snap, settle, and the accent wipes in */
+.sec-interests__strip {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  color: var(--title-text);
+  background: var(--title-slab);
+  text-decoration: none;
+  transform: skewX(var(--skew-btn));
+  box-shadow: var(--off-m) var(--off-m) 0 var(--c-accent);
+}
+/* cold rim along the left edge, the accent fill waiting (scaled to zero) underneath the label */
+.sec-interests__strip::before,
+.sec-interests__strip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.sec-interests__strip::before {
+  left: 0;
+  width: var(--ink-heavy);
+  background: var(--c-rim);
+  z-index: 1;
+}
+.sec-interests__strip::after {
+  left: 0;
+  right: 0;
+  z-index: -1;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-snap) var(--ease-snap) var(--dur-anticipate);
+}
+.sec-interests__strip-face {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  min-height: 68px;
+  padding: 14px 24px 14px 30px;
+  transform: skewX(calc(var(--skew-btn) * -1));
+  font-weight: var(--fw-heavy);
+  font-size: var(--fs-lead);
+  line-height: 1.3;
+}
+.sec-interests__strip-icon {
+  flex: none;
+  transition: transform var(--dur-snap) var(--ease-snap) var(--dur-anticipate);
+}
+
+.sec-interests__strip:hover,
+.sec-interests__strip:focus-visible {
+  color: var(--c-on-accent);
+  box-shadow: var(--off-m) var(--off-m) 0 var(--title-slab);
+  /* the label flips colour on the snap frame: a cut, not a fade */
+  transition: color 0s linear calc(var(--dur-anticipate) + 40ms), box-shadow 0s linear calc(var(--dur-anticipate) + 40ms);
+}
+.sec-interests__strip:hover::after,
+.sec-interests__strip:focus-visible::after { transform: scaleX(1); }
+.sec-interests__strip:hover .sec-interests__strip-icon,
+.sec-interests__strip:focus-visible .sec-interests__strip-icon { transform: translate(4px, -4px); }
+.sec-interests__strip:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 4px; }
+
+[data-motion="full"] .sec-interests__strip:hover,
+[data-motion="full"] .sec-interests__strip:focus-visible { animation: sec-interests-dash 400ms linear forwards; }
+[data-motion="reduce"] .sec-interests__strip:hover,
+[data-motion="reduce"] .sec-interests__strip:focus-visible { transform: skewX(var(--skew-btn)) translateX(6px); }
+.sec-interests__strip:active {
+  animation: none !important;
+  transform: skewX(var(--skew-btn)) translate(5px, 5px);
+  box-shadow: 1px 1px 0 var(--title-slab);
+}
+/* anticipation 0-30% (pull back), snap 30-50% (overshoot), settle 50-100% */
+@keyframes sec-interests-dash {
+  0% { transform: skewX(var(--skew-btn)) translateX(0); animation-timing-function: var(--ease-anticipate); }
+  22% { transform: skewX(var(--skew-btn)) translateX(-8px); animation-timing-function: var(--ease-snap); }
+  50% { transform: skewX(var(--skew-btn)) translateX(14px); animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  100% { transform: skewX(var(--skew-btn)) translateX(8px); }
+}
+
+/* ---- the one looping move: traffic crossing the junction far below, on twos; paused offscreen ---- */
+.sec-interests__car { transform-box: view-box; }
+[data-motion="full"] .sec-interests__car--1 { animation: sec-interests-car-r 4.2s steps(42, end) infinite; }
+[data-motion="full"] .sec-interests__car--2 { animation: sec-interests-car-l 5.6s steps(56, end) infinite 1.3s; }
+[data-offscreen] .sec-interests__car { animation-play-state: paused; }
+@keyframes sec-interests-car-r { from { transform: translateX(-760px); } to { transform: translateX(1300px); } }
+@keyframes sec-interests-car-l { from { transform: translateX(400px); } to { transform: translateX(-1600px); } }
+
+/* ---- phones ---- */
+@media (max-width: 600px) {
+  .sec-interests__title { font-size: clamp(46px, 15vw, 64px); }
+  .sec-interests__title { margin-bottom: 96px; }
+  .sec-interests__vgc { margin-left: 4px; font-size: clamp(30px, 9.4vw, 40px); }
+  .sec-interests__logo { width: 92px; margin-right: -4px; margin-bottom: -36px; }
+  .sec-interests__slab { padding-top: 52px; }
+  .sec-interests__strip-face { font-size: 1rem; padding: 12px 18px 12px 24px; min-height: 60px; }
+  .sec-interests__links li:nth-child(2) { margin-left: 8px; }
+}

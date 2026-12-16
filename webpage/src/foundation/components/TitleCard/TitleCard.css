@@ -1,0 +1,59 @@
+/* Title card: the loud graphic voice of the site. Contrast never depends on the art behind it:
+   paper letters always sit on a solid ink slab (≥ 15:1 in both lighting states). */
+.et-title {
+  display: block;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: var(--track-display);
+  line-height: var(--lh-display);
+  color: var(--title-text);
+  transform: rotate(var(--cant));
+  transform-origin: 0 100%;
+  font-size: var(--fs-display-l);
+  /* words wrap as whole slabs */
+  text-wrap: balance;
+}
+.et-title--hero { font-size: var(--fs-hero); }
+.et-title--m { font-size: var(--fs-display-m); }
+.et-title--s { font-size: var(--fs-display-s); }
+.et-title--counter { transform: rotate(var(--cant-counter)); }
+.et-title--stack .et-title__word { display: table; }
+.et-title--stack .et-title__word + .et-title__word { margin-left: 0.32em; }
+
+.et-title__word {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0.12em 0.2em 0.04em;
+  margin: 0 0.02em 0.1em 0;
+  white-space: nowrap;
+}
+/* the ink slab: a sheared parallelogram with a hard accent shadow and a thin cold keyline on top */
+.et-title__word::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: linear-gradient(var(--title-keyline) 0 var(--ink-mid), var(--title-slab) var(--ink-mid));
+  transform: skewX(-8deg);
+  box-shadow: var(--off-m) var(--off-m) 0 var(--title-ghost);
+}
+.et-title--hero .et-title__word::before { box-shadow: var(--off-l) var(--off-l) 0 var(--title-ghost); }
+.et-title--s .et-title__word::before { box-shadow: var(--off-s) var(--off-s) 0 var(--title-ghost); }
+
+/* optional accent echo of the letterforms (behind the paper letters, inside the slab) */
+.et-title--ghost .et-title__word::after {
+  content: attr(data-text);
+  content: attr(data-text) / ""; /* empty alt text: the echo is never read aloud */
+  position: absolute;
+  z-index: -1;
+  left: 0.2em;
+  top: 0.12em;
+  color: var(--title-ghost);
+  transform: translate(0.045em, 0.045em);
+  pointer-events: none;
+}
+/* capitals with a diacritic stand taller: raise the slab over the accent */
+.et-title__word--accented::before { top: -0.16em; }

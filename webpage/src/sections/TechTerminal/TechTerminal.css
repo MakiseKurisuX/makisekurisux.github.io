@@ -1,0 +1,323 @@
+/* TechTerminal section styles (prefix: .sec-tech). Owned by the TechTerminal section builder.
+   Shot: the void deck under the block. Low beamed ceiling with tubes, pillars, the letterbox wall in shadow;
+   the terminal is the glowing thing in the dark. Four canted category boards carry the stack. */
+
+.sec-tech {
+  --pdist: 6vh;
+  --ceil-h: clamp(250px, 34vw, 470px);
+  --deck-h: clamp(300px, 40vw, 580px);
+}
+.sec-tech .et-frame__content {
+  padding-top: var(--cut-clear);
+  padding-bottom: clamp(150px, 17vw, 260px);
+}
+
+/* ================================================================ backdrop placement */
+.sec-tech__ceiling,
+.sec-tech__deck,
+.sec-tech__pillar,
+.sec-tech__reel { position: absolute; }
+.sec-tech__ceiling { left: 0; right: 0; top: calc(var(--pdist) - 40px); height: var(--ceil-h); }
+.sec-tech__deck { left: 0; right: 0; bottom: calc(var(--pdist) - 30px); height: var(--deck-h); }
+/* pillars stand on the floor (foot = a fraction of the deck band up from its bottom) and rise into the ceiling */
+.sec-tech__pillar { top: calc(var(--pdist) - 40px); bottom: calc(var(--pdist) - 30px + var(--deck-h) * var(--foot)); }
+.sec-tech__pillar--a { --foot: 0.16; left: -2.5vw; width: clamp(56px, 7.5vw, 132px); }
+.sec-tech__pillar--b { --foot: 0.4; left: 55%; width: clamp(40px, 5vw, 86px); top: calc(var(--pdist) - 40px + var(--ceil-h) * 0.5); }
+.sec-tech__pillar--c { --foot: 0.5; right: 2vw; width: clamp(30px, 3.4vw, 60px); top: calc(var(--pdist) - 40px + var(--ceil-h) * 0.66); }
+.sec-tech__reel { left: 14%; width: 72%; top: 30%; aspect-ratio: 60 / 90; }
+@media (max-width: 1199px) {
+  .sec-tech__pillar--b { left: auto; right: -3vw; width: clamp(48px, 9vw, 96px); top: calc(var(--pdist) - 40px); --foot: 0.2; }
+  .sec-tech__pillar--c { display: none; }
+}
+@media (max-width: 600px) {
+  .sec-tech__pillar--a { left: -6vw; width: 13vw; }
+  .sec-tech__pillar--b { right: -6vw; width: 13vw; }
+  .sec-tech__reel { left: 4%; width: 52%; }
+}
+
+/* the signature beat: dead tubes catch, once, the first time the terminal runs a command (hard steps, no fade) */
+.sec-tech--lit .sec-tech__dead {
+  fill: var(--sc-corridor);
+  animation: sec-tech-tube 900ms both;
+}
+.sec-tech:not(.sec-tech--lit) .sec-tech__dead-halo { visibility: hidden; }
+.sec-tech--lit .sec-tech__dead-halo { animation: sec-tech-halo 900ms both; }
+@keyframes sec-tech-tube {
+  0% { fill: var(--sc-mid); animation-timing-function: steps(1, end); }
+  12% { fill: var(--sc-corridor); animation-timing-function: steps(1, end); }
+  24% { fill: var(--sc-mid); animation-timing-function: steps(1, end); }
+  52%, 100% { fill: var(--sc-corridor); }
+}
+@keyframes sec-tech-halo {
+  0% { visibility: hidden; animation-timing-function: steps(1, end); }
+  12% { visibility: visible; animation-timing-function: steps(1, end); }
+  24% { visibility: hidden; animation-timing-function: steps(1, end); }
+  52%, 100% { visibility: visible; }
+}
+
+/* ================================================================ layout */
+.sec-tech__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "title" "boards" "side";
+  row-gap: clamp(36px, 5vw, 64px);
+}
+.sec-tech__title { grid-area: title; margin-left: -0.08em; }
+.sec-tech__boards { grid-area: boards; }
+.sec-tech__side { grid-area: side; min-width: 0; }
+
+@media (min-width: 1200px) {
+  .sec-tech__grid {
+    grid-template-columns: minmax(0, 1fr) clamp(484px, 35vw, 520px);
+    grid-template-areas: "title title" "boards side";
+    column-gap: clamp(40px, 4vw, 72px);
+  }
+  .sec-tech__side { display: flex; flex-direction: column; justify-content: flex-end; }
+  .sec-tech__wall { flex: 1 1 auto; min-height: 200px; margin-bottom: 18px; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .sec-tech__side { display: flex; align-items: flex-end; gap: 32px; }
+  .sec-tech__side .sec-tech__term { flex: 0 0 600px; }
+  .sec-tech__wall { flex: 1 1 auto; align-self: stretch; min-height: 260px; }
+}
+@media (max-width: 899px) {
+  .sec-tech__wall { display: none; }
+  .sec-tech__side .sec-tech__term { max-width: 640px; margin-left: auto; }
+}
+.sec-tech__wall { position: relative; }
+
+/* ================================================================ the stack: four canted boards */
+.sec-tech__boards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 44px clamp(22px, 2.4vw, 36px);
+  align-items: start;
+  padding-top: 10px;
+}
+@media (min-width: 600px) {
+  .sec-tech__boards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* stagger the right column so the pair reads as a canted cascade, not a grid */
+  .sec-tech__board--2, .sec-tech__board--4 { margin-top: 46px; }
+  .sec-tech__board--1, .sec-tech__board--3 { margin-bottom: 46px; }
+}
+
+.sec-tech__board {
+  --b-bg: var(--c-surface);
+  --b-clip: polygon(0 26px, 100% 0, 100% calc(100% - 26px), 0 100%);
+  position: relative;
+  isolation: isolate;
+  color: var(--c-text);
+  padding: 14px clamp(16px, 1.6vw, 24px) 30px;
+}
+.sec-tech__board::before,
+.sec-tech__board::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--b-clip);
+  pointer-events: none;
+}
+.sec-tech__board::before { z-index: -1; background: var(--b-bg); }
+/* cold rim along the top edge: the tubes light the boards from above */
+.sec-tech__board::after { z-index: -2; background: var(--c-rim); transform: translate(var(--off-s), calc(var(--off-s) * -1)); }
+
+.sec-tech__board--1 { --b-bg: var(--c-surface-2); }
+.sec-tech__board--2 { --b-clip: polygon(0 18px, 100% 0, 100% calc(100% - 44px), calc(100% - 44px) 100%, 0 100%); }
+.sec-tech__board--3 { --b-clip: polygon(0 32px, 100% 0, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+.sec-tech__board--4 { --b-bg: var(--c-surface-2); --b-clip: polygon(0 50px, 28px 22px, 100% 0, 100% calc(100% - 18px), 0 100%); }
+
+/* category label: loud Anton slab breaking out over the board's top edge, on the house cant */
+.sec-tech__label {
+  position: relative;
+  margin: -34px 0 18px -0.35em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(27px, 2.4vw, 36px);
+  line-height: 1.36;
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+  transform: rotate(var(--cant));
+  transform-origin: 0 100%;
+}
+.sec-tech__label > span {
+  display: inline;
+  padding: 0.12em 0.32em 0.04em;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  box-shadow: var(--off-s) var(--off-s) 0 var(--title-slab);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.sec-tech__board--2 .sec-tech__label > span,
+.sec-tech__board--4 .sec-tech__label > span {
+  background: var(--title-text);
+  color: var(--title-slab);
+  box-shadow: var(--off-s) var(--off-s) 0 var(--c-accent);
+}
+.sec-tech__board--2 .sec-tech__label,
+.sec-tech__board--3 .sec-tech__label { margin-top: -28px; }
+
+/* items: a dense directory list, ruled like a block's notice board; names bold and upright for scanning */
+.sec-tech__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5em), 1fr));
+  column-gap: 12px;
+  font-size: 1rem;
+  font-weight: var(--fw-strong);
+  line-height: 1.25;
+}
+.sec-tech__items li {
+  position: relative;
+  padding: 7px 0 7px 17px;
+  border-top: 1.5px solid color-mix(in srgb, var(--c-text) 18%, transparent);
+  overflow-wrap: anywhere;
+}
+.sec-tech__items li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: calc(7px + 0.22em);
+  width: 6px;
+  height: 0.86em;
+  background: var(--c-rim);
+  transform: skewX(var(--skew-btn));
+}
+[data-theme="morning"] .sec-tech__items li::before { background: var(--c-accent); }
+
+/* ================================================================ the terminal */
+.sec-tech__term { position: relative; }
+/* the screen's light thrown down onto the wall and floor: one hard-edged shaft, no blur */
+.sec-tech__term::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -18%;
+  right: -6%;
+  top: 55%;
+  height: calc(100% + 120px);
+  background: var(--sc-glass);
+  opacity: 0.13;
+  clip-path: polygon(22% 0, 94% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+[data-theme="morning"] .sec-tech__term::before { opacity: 0; }
+
+.sec-tech__caption {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 7px 14px 8px 16px;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
+  line-height: 1.3;
+  background: var(--title-slab);
+  color: var(--title-text);
+  box-shadow: inset 4px 0 0 var(--c-accent);
+}
+
+.sec-tech__screen {
+  --scr-bg: var(--title-slab);
+  --scr-fg: var(--title-text);
+  --scr-mute: color-mix(in srgb, var(--title-text) 76%, var(--title-slab));
+  --scr-key: var(--title-keyline);
+  --scr-clip: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  position: relative;
+  isolation: isolate;
+  color: var(--scr-fg);
+  font-family: var(--font-mono);
+  cursor: text;
+}
+.sec-tech__screen::before,
+.sec-tech__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--scr-clip);
+  pointer-events: none;
+}
+/* screen face with a cold keyline on top and a faint hard glass sheen in the upper right */
+.sec-tech__screen::before {
+  z-index: -1;
+  background:
+    linear-gradient(118deg, transparent 0 64%, color-mix(in srgb, var(--scr-fg) 4%, transparent) 64% 78%, transparent 78%),
+    linear-gradient(var(--scr-key) 0 var(--ink-mid), var(--scr-bg) var(--ink-mid));
+}
+.sec-tech__screen::after { z-index: -2; background: var(--c-accent); transform: translate(var(--off-l), var(--off-l)); }
+.sec-tech__screen :focus-visible { outline-color: var(--scr-key); }
+
+.sec-tech__bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 40px 9px 18px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--scr-mute);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--scr-fg) 16%, transparent);
+}
+.sec-tech__bar-title { flex: 1; text-align: center; padding-right: 54px; }
+.sec-tech__marks { display: inline-flex; gap: 5px; }
+.sec-tech__marks i { display: block; width: 14px; height: 9px; background: var(--c-accent); transform: skewX(var(--skew-btn)); }
+.sec-tech__marks i + i { background: color-mix(in srgb, var(--scr-fg) 40%, var(--scr-bg)); }
+.sec-tech__marks i + i + i { background: color-mix(in srgb, var(--scr-fg) 22%, var(--scr-bg)); }
+
+.sec-tech__log {
+  height: 21.5em;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 20px 10px;
+  font-size: var(--fs-mono);
+  line-height: 1.42;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scr-key) transparent;
+}
+.sec-tech__log:focus-visible { outline-offset: -3px; }
+.sec-tech__line { margin: 0 0 5px; }
+.sec-tech__line--out { white-space: pre; width: max-content; min-width: 100%; color: var(--scr-fg); line-height: 1.3; }
+.sec-tech__line--note { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--scr-mute); }
+.sec-tech__line--in { white-space: normal; overflow-wrap: anywhere; font-weight: 700; color: var(--scr-fg); }
+.sec-tech__glyph { color: var(--scr-key); font-weight: 700; }
+
+.sec-tech__prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 20px 14px;
+  border-top: 1.5px solid color-mix(in srgb, var(--scr-fg) 16%, transparent);
+}
+.sec-tech__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--scr-fg);
+  font: 600 1rem/1.2 var(--font-mono);
+  caret-color: var(--c-accent);
+}
+.sec-tech__input:focus-visible { outline-offset: 0; }
+
+/* phones: the terminal bleeds to the screen edges; type is sized so the 44-column box fits;
+   wider output (the 56-column job list) scrolls inside the log only */
+@media (max-width: 600px) {
+  .sec-tech__side .sec-tech__term { margin-left: calc(var(--gutter) * -1); margin-right: calc(var(--gutter) * -1); max-width: none; }
+  .sec-tech__caption { margin-left: var(--gutter); }
+  .sec-tech__screen { --scr-clip: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%); }
+  .sec-tech__screen::after { transform: translate(0, var(--off-m)); }
+  .sec-tech__log { font-size: clamp(10.5px, calc((100vw - 30px) / 26.8), 14px); padding: 14px 14px 8px; height: 20em; }
+  .sec-tech__bar { padding-left: 14px; }
+  .sec-tech__prompt { padding: 2px 14px 10px; }
+  .sec-tech__label { margin-left: -0.2em; }
+}
+
+/* morning: the boards are paper, so the paper labels flip to ink slabs to stay distinct */
+[data-theme="morning"] .sec-tech__board--2 .sec-tech__label > span,
+[data-theme="morning"] .sec-tech__board--4 .sec-tech__label > span {
+  background: var(--title-slab);
+  color: var(--title-text);
+}

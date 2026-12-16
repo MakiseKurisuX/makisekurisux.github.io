@@ -1,0 +1,19 @@
+.et-rail {
+  position: fixed;
+  z-index: var(--z-rail);
+  left: clamp(14px, 2vw, 28px);
+  bottom: 28px;
+  display: none;
+}
+.et-rail .et-social { flex-direction: column; gap: 12px; }
+@media (min-width: 1280px) {
+  .et-rail { display: block; transform: translateX(-140%); visibility: hidden; transition: transform var(--dur-snap) var(--ease-snap), visibility 0s linear var(--dur-snap); }
+  .et-rail.is-on { transform: none; visibility: visible; transition: transform var(--dur-settle) var(--ease-settle), visibility 0s; }
+}
+/* below 1600px the side margin is too narrow for the rail: hug the edge and shift the column clear of it */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .et-rail { left: 12px; }
+  .et-frame .et-frame__content { padding-left: 124px; } /* two classes: must beat the frame's own padding */
+}
+/* tooltips open to the right on the rail */
+.et-rail .et-social--icons .et-social__link::after { left: calc(100% + 12px); bottom: auto; top: 50%; transform: translateY(-50%) skewX(calc(var(--skew-btn) * -1)); }

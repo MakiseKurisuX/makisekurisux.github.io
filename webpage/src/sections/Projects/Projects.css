@@ -1,0 +1,302 @@
+/* Projects section styles (prefix: .sec-projects). Owned by the Projects section builder.
+   Two splash panels face off across the car-park roof on opposing cants. Each panel is one link.
+   Signature move (hover / keyboard focus / press): anticipation (pull back) -> snap (lunge toward the
+   rival panel, image frame kicks out, speed lines) -> settle (held "raised" pose, longer hard shadow). */
+
+.sec-projects { --pdist: 14vh; }
+
+.sec-projects__heading { position: relative; z-index: 2; }
+
+.sec-projects__stage {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+}
+
+/* ------------------------------------------------------------------ an item and its panel */
+.sec-projects__item {
+  /* per-item geometry; the frame size drives the break-out clearance above the panel */
+  --tilt: var(--cant-soft);
+  --dir: 1;                        /* which way the lunge goes: toward the rival panel */
+  --shot-tilt: 6deg;               /* the image frame counters the panel's cant */
+  --mat: 10px;                     /* frame mat */
+  --rule: 5px;                     /* frame ink border */
+  --shot-w: clamp(112px, 10.6vw, 156px);
+  --shot-h: calc(var(--shot-w) * 222 / 220 + 2 * (var(--mat) + var(--rule)));
+  --out: 0.58;                     /* share of the frame that sits above the panel's top edge */
+  --pad-x: clamp(22px, 2.8vw, 40px);
+  --pad-extra: 0px;                /* room for the frame's own counter-rotation */
+  --reach: 0.9;                    /* how far the frame hangs past the panel's side, in --pad-x */
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--shot-h) * var(--out) + clamp(28px, 4vw, 56px));
+}
+.sec-projects__item:hover,
+.sec-projects__item:focus-within { z-index: 3; }
+.sec-projects__item--b {
+  --tilt: var(--cant-counter);
+  --dir: -1;
+  --shot-tilt: -5deg;
+  --mat: 0px;
+  --shot-w: clamp(220px, 23vw, 336px);
+  --shot-h: calc(var(--shot-w) * 0.75 + 2 * var(--rule));
+  --out: 0.58;
+  --pad-extra: 22px;
+}
+
+.sec-projects__panel {
+  --clip: polygon(0 0, 100% 0, 100% calc(100% - 58px), calc(100% - 58px) 100%, 0 100%);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  color: var(--c-text);
+  text-decoration: none;
+  rotate: var(--tilt);
+  padding:
+    calc(var(--shot-h) * (1 - var(--out)) + clamp(18px, 2vw, 26px) + var(--pad-extra))
+    var(--pad-x)
+    clamp(28px, 3vw, 40px);
+  -webkit-tap-highlight-color: transparent;
+}
+.sec-projects__item--b .sec-projects__panel {
+  --clip: polygon(58px 0, 100% 0, 100% 100%, 0 100%, 0 58px);
+}
+.sec-projects__panel:focus-visible { outline-offset: 8px; }
+
+/* the slab: opaque surface with a cold rim on the top edge, and a hard accent shadow in the same cut */
+.sec-projects__slab { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.sec-projects__slab::before,
+.sec-projects__slab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--clip);
+}
+.sec-projects__slab::before {
+  z-index: 0;
+  background: linear-gradient(var(--c-rim) 0 4px, var(--c-surface) 4px);
+}
+.sec-projects__slab::after {
+  z-index: -1;
+  background: var(--c-accent);
+  transform: translate(var(--off-l), var(--off-l));
+}
+
+/* the image frame breaks out of the panel's top edge on the outer side */
+.sec-projects__shot {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--shot-h) * var(--out) * -1);
+  left: calc(var(--pad-x) * var(--reach) * -1);
+  display: block;
+  width: calc(var(--shot-w) + 2 * (var(--mat) + var(--rule)));
+  padding: var(--mat);
+  border: var(--rule) solid var(--title-slab);
+  background: var(--title-text);                 /* paper mat: the icon reads as a sticker, not a white hole */
+  box-shadow: var(--off-l) var(--off-l) 0 var(--c-accent);
+  rotate: var(--shot-tilt);
+}
+.sec-projects__item--b .sec-projects__shot {
+  left: auto;
+  right: calc(var(--pad-x) * var(--reach) * -1);
+  background: var(--title-slab);                 /* ink mat: the dark thumbnail reads as a screen */
+}
+.sec-projects__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+/* the thumbnail's own content runs to its edges: a square frame, nothing clipped */
+.sec-projects__panel--wide .sec-projects__shot img { aspect-ratio: 4 / 3; }
+
+/* "opens elsewhere" marker on the inner top corner */
+.sec-projects__go {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  right: calc(var(--pad-x) * 0.75);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 40px;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  transform: skewX(var(--skew-btn));
+}
+.sec-projects__go .et-icon { transform: skewX(calc(var(--skew-btn) * -1)); }
+.sec-projects__item--b .sec-projects__go { right: auto; left: 72px; }
+
+.sec-projects__body { display: block; position: relative; z-index: 1; }
+
+.sec-projects__title {
+  margin: 0 0 clamp(10px, 1.2vw, 16px);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(42px, 5.3vw, 84px);
+  line-height: 0.9;
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+  color: var(--c-text);
+  text-shadow: 0.05em 0.05em 0 var(--c-accent);
+  overflow-wrap: break-word;
+}
+.sec-projects__desc {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--fs-lead);
+  font-weight: 560;
+  line-height: 1.45;
+  color: var(--c-text);
+}
+.sec-projects__tech {
+  list-style: none;
+  margin: clamp(16px, 1.8vw, 22px) 0 0;
+  padding: 0 0 0 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+}
+
+/* speed lines that streak out behind the panel on the snap (outer side, away from the rival) */
+.sec-projects__lines {
+  position: absolute;
+  z-index: -2;
+  top: 34%;
+  right: calc(100% + 14px);
+  width: clamp(80px, 9vw, 150px);
+  height: 4px;
+  background: var(--c-text);
+  box-shadow:
+    -26px 30px 0 var(--c-text),
+    18px 64px 0 var(--c-rim),
+    -8px 102px 0 var(--c-text),
+    30px 140px 0 var(--c-rim);
+  transform-origin: 100% 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.sec-projects__item--b .sec-projects__lines {
+  right: auto;
+  left: calc(100% + 14px);
+  transform-origin: 0 50%;
+}
+
+/* ------------------------------------------------------------------ the signature move */
+@media (hover: hover) {
+  [data-motion="full"] .sec-projects__panel:hover { animation: sec-projects-lunge 480ms linear both; }
+  [data-motion="full"] .sec-projects__panel:hover .sec-projects__slab::after { animation: sec-projects-shadow 480ms linear both; }
+  [data-motion="full"] .sec-projects__panel:hover .sec-projects__shot { animation: sec-projects-kick 500ms linear 30ms both; }
+  [data-motion="full"] .sec-projects__panel:hover .sec-projects__lines { animation: sec-projects-lines 480ms linear both; }
+  [data-motion="full"] .sec-projects__panel:hover .sec-projects__go { animation: sec-projects-go 480ms linear both; }
+}
+[data-motion="full"] .sec-projects__panel:focus-visible { animation: sec-projects-lunge 480ms linear both; }
+[data-motion="full"] .sec-projects__panel:focus-visible .sec-projects__slab::after { animation: sec-projects-shadow 480ms linear both; }
+[data-motion="full"] .sec-projects__panel:focus-visible .sec-projects__shot { animation: sec-projects-kick 500ms linear 30ms both; }
+[data-motion="full"] .sec-projects__panel:focus-visible .sec-projects__lines { animation: sec-projects-lines 480ms linear both; }
+[data-motion="full"] .sec-projects__panel:focus-visible .sec-projects__go { animation: sec-projects-go 480ms linear both; }
+
+/* the title's hard echo steps out while the panel is raised (a cut, not a fade) */
+.sec-projects__panel:hover .sec-projects__title,
+.sec-projects__panel:focus-visible .sec-projects__title { text-shadow: 0.08em 0.07em 0 var(--c-accent); }
+
+/* reduced motion: the same raised pose, reached by a cut */
+[data-motion="reduce"] .sec-projects__panel:hover,
+[data-motion="reduce"] .sec-projects__panel:focus-visible { translate: calc(var(--dir) * 8px) -5px; }
+[data-motion="reduce"] .sec-projects__panel:hover .sec-projects__slab::after,
+[data-motion="reduce"] .sec-projects__panel:focus-visible .sec-projects__slab::after { transform: translate(var(--off-xl), var(--off-xl)); }
+
+/* press: the panel slams into its shadow (works for touch, mouse and Enter) */
+.sec-projects__panel:active,
+[data-motion] .sec-projects__panel:active { animation: none; translate: calc(var(--dir) * 3px) 6px; scale: 0.99; }
+.sec-projects__panel:active .sec-projects__slab::after,
+[data-motion] .sec-projects__panel:active .sec-projects__slab::after { animation: none; transform: translate(3px, 3px); }
+.sec-projects__panel:active .sec-projects__shot { animation: none; translate: 0 4px; }
+
+/* anticipation 0-19% (90ms: pull back, compress) -> snap 19-46% (130ms: lunge, overshoot) -> settle (260ms) */
+@keyframes sec-projects-lunge {
+  0% { translate: 0 0; scale: 1; animation-timing-function: var(--ease-anticipate); }
+  19% { translate: calc(var(--dir) * -9px) 5px; scale: 0.975; animation-timing-function: var(--ease-snap); }
+  46% { translate: calc(var(--dir) * 20px) -10px; scale: 1.022; animation-timing-function: var(--ease-settle); }
+  100% { translate: calc(var(--dir) * 10px) -6px; scale: 1.01; }
+}
+@keyframes sec-projects-shadow {
+  0% { transform: translate(var(--off-l), var(--off-l)); animation-timing-function: var(--ease-anticipate); }
+  19% { transform: translate(var(--off-s), var(--off-s)); animation-timing-function: var(--ease-snap); }
+  46% { transform: translate(calc(var(--off-xl) + 8px), calc(var(--off-xl) + 6px)); animation-timing-function: var(--ease-settle); }
+  100% { transform: translate(var(--off-xl), var(--off-xl)); }
+}
+/* follow-through: the frame lands a beat after the panel */
+@keyframes sec-projects-kick {
+  0% { translate: 0 0; rotate: var(--shot-tilt); animation-timing-function: var(--ease-anticipate); }
+  20% { translate: 0 6px; rotate: calc(var(--shot-tilt) * 0.6); animation-timing-function: var(--ease-snap); }
+  46% { translate: calc(var(--dir) * -10px) -16px; rotate: calc(var(--shot-tilt) * 1.6); animation-timing-function: var(--ease-settle); }
+  100% { translate: calc(var(--dir) * -5px) -9px; rotate: calc(var(--shot-tilt) * 1.3); }
+}
+@keyframes sec-projects-lines {
+  0%, 19% { opacity: 0; transform: translateX(0) scaleX(0.2); }
+  30% { opacity: 1; transform: translateX(0) scaleX(1); }
+  62% { opacity: 1; transform: translateX(calc(var(--dir) * -18px)) scaleX(0.8); }
+  63%, 100% { opacity: 0; transform: translateX(calc(var(--dir) * -18px)) scaleX(0.4); }
+}
+@keyframes sec-projects-go {
+  0% { scale: 1; animation-timing-function: var(--ease-anticipate); }
+  19% { scale: 0.8; animation-timing-function: var(--ease-snap); }
+  46% { scale: 1.22; animation-timing-function: var(--ease-settle); }
+  100% { scale: 1.08; }
+}
+
+/* ------------------------------------------------------------------ desktop: the face-off */
+@media (min-width: 1024px) {
+  .sec-projects__heading { margin-bottom: 0; }
+  .sec-projects__item--a { grid-column: 1 / span 5; }
+  .sec-projects__item--b { grid-column: 8 / span 5; grid-row: 1; margin-top: calc(var(--shot-h) * var(--out) + clamp(120px, 13vw, 210px)); }
+}
+
+/* ------------------------------------------------------------------ tablet: staggered, still facing */
+@media (min-width: 601px) and (max-width: 1023px) {
+  .sec-projects__item { grid-column: 1 / span 9; }
+  .sec-projects__item--b { grid-column: 4 / span 9; margin-top: calc(var(--shot-h) * var(--out) + 64px); }
+  .sec-projects__item { --reach: 0.3; }
+  .sec-projects__item--a { --shot-w: 132px; }
+  .sec-projects__item--b { --shot-w: 268px; }
+}
+
+/* ------------------------------------------------------------------ phones */
+@media (max-width: 600px) {
+  .sec-projects { --pdist: 8vh; }
+  .sec-projects__stage { display: flex; flex-direction: column; }
+  .sec-projects__item {
+    --tilt: calc(var(--cant-soft) * 0.6);
+    --pad-x: 20px;
+    --shot-w: 104px;
+    --mat: 8px;
+    --out: 0.62;
+    width: calc(100% - 14px);
+    margin-top: calc(var(--shot-h) * var(--out) + 30px);
+  }
+  .sec-projects__item--b {
+    --tilt: calc(var(--cant-soft) * -0.6);
+    --shot-w: min(232px, 62vw);
+    --mat: 0px;
+    --out: 0.56;
+    align-self: flex-end;
+    margin-top: calc(var(--shot-h) * var(--out) + 48px);
+  }
+  .sec-projects__panel {
+    --clip: polygon(0 0, 100% 0, 100% calc(100% - 36px), calc(100% - 36px) 100%, 0 100%);
+    padding-bottom: 26px;
+  }
+  .sec-projects__item--b .sec-projects__panel { --clip: polygon(36px 0, 100% 0, 100% 100%, 0 100%, 0 36px); }
+  .sec-projects__shot { left: -8px; }
+  .sec-projects__item--b .sec-projects__shot { right: -8px; }
+  .sec-projects__item--b .sec-projects__go { left: 46px; }
+  .sec-projects__go { width: 44px; height: 44px; top: 14px; }
+  .sec-projects__title { font-size: clamp(36px, 11.6vw, 48px); }
+  .sec-projects__desc { font-size: 1rem; }
+  .sec-projects__tech { gap: 10px 12px; }
+  .sec-projects__lines { display: none; }
+}

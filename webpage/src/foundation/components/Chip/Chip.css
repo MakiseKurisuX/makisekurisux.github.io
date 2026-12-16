@@ -1,0 +1,25 @@
+.et-chip {
+  --chip-bg: var(--c-surface);
+  --chip-fg: var(--c-text);
+  --chip-edge: var(--c-text);
+  display: inline-block;
+  background: var(--chip-bg);
+  color: var(--chip-fg);
+  box-shadow: inset 0 0 0 1.5px var(--chip-edge), 3px 3px 0 var(--c-accent);
+  transform: skewX(var(--skew-btn));
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.2;
+  list-style: none;
+}
+.et-chip__face {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 7px;
+  transform: skewX(calc(var(--skew-btn) * -1));
+}
+.et-chip__face img { width: 18px; height: 18px; object-fit: contain; }
+.et-chip--paper { --chip-bg: var(--c-text); --chip-fg: var(--c-surface); --chip-edge: transparent; }
+.et-chip--accent { --chip-bg: var(--c-accent); --chip-fg: var(--c-on-accent); --chip-edge: transparent; }
+.et-chip--ink { --chip-bg: var(--c-surface); }

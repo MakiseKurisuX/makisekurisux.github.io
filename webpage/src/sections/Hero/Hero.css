@@ -1,0 +1,273 @@
+/* ===== Hero: the street shot ===== */
+.hero {
+  --pdist: 12vh;
+  position: relative;
+  isolation: isolate;
+  /* a little taller than the screen, so the first scene cut only peeks in at the bottom edge */
+  min-height: calc(100vh + 9vw);
+  min-height: calc(100svh + 9vw);
+  overflow: hidden;
+  overflow: clip;
+  background: var(--sc-sky0);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- scene ---- */
+.hero__scene,
+.hero__fg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hero__scene { z-index: 0; }
+.hero__fg { z-index: var(--z-fg-art); }
+.hero__rig {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--cant)) scale(1.2);
+}
+.hero__cam {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+/* stage shift: slide the set so the signal, pier and block sit right of the copy (landscape)
+   or centred under it (portrait). --stage-u is in set units (the set is 1600 wide). */
+.hero { --stage-u: 0; --stage-d: calc((100vh + 2 * var(--pdist)) * var(--stage-u) * 0.002); }
+@media (max-aspect-ratio: 1/1) { .hero { --stage-u: -150; } }
+@media (max-width: 600px) { .hero { --stage-u: -30; } }
+.hero .et-art { left: calc(var(--stage-d) * -1); right: auto; width: calc(100% + var(--stage-d)); }
+.hero__flash {
+  position: absolute;
+  inset: -20%;
+  background: var(--c-accent);
+  opacity: 0;
+}
+.hero__burst {
+  position: absolute;
+  inset: -30%; /* it scales from 0.7: oversize so the line ends never show inside the frame */
+  width: 160%;
+  height: 160%;
+  max-width: none;
+  fill: var(--c-text);
+  opacity: 0;
+}
+[data-theme="morning"] .hero__burst { fill: #fff; }
+[data-opening="play"] .hero__cam,
+[data-opening="play"] .hero__rig { will-change: transform; }
+
+/* ---- content grid ---- */
+.hero__content {
+  position: relative;
+  z-index: var(--z-content);
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: clamp(124px, 15.5vh, 180px) var(--gutter) calc(clamp(48px, 7vh, 96px) + 9vw);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-areas:
+    "title title"
+    "lines avatar"
+    "card  card";
+  align-content: center;
+  align-items: start;
+  column-gap: clamp(28px, 3.4vw, 56px);
+}
+
+/* title: the one title card that smashes in. Width is capped so the canted right end clears the nav. */
+.hero__title {
+  grid-area: title;
+  justify-self: start;
+  margin: 0 0 clamp(26px, 4vh, 44px) -0.1em;
+  font-size: clamp(76px, min(11vw, 18.5vh), 172px);
+  white-space: nowrap;
+}
+.hero__title .et-title__word { margin-bottom: 0; }
+.hero__title .et-title__word--2 { margin-left: 0.04em; }
+
+/* the four statements: each on its own ink strip, stepped like cut-in subtitles; the last is the accent beat */
+.hero__lines {
+  grid-area: lines;
+  list-style: none;
+  margin: 0 0 clamp(22px, 3.4vh, 34px);
+  padding: 0;
+  font-weight: 650;
+  font-size: var(--fs-lead);
+  line-height: 1.2;
+}
+.hero__line { margin: 0 0 6px; }
+.hero__line:nth-child(even) { margin-left: 1.1em; }
+.hero__line > span {
+  display: inline-block;
+  padding: 0.3em 0.6em 0.34em;
+  background: var(--title-slab);
+  color: var(--title-text);
+}
+.hero__line--4 > span {
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  box-shadow: 5px 5px 0 var(--title-slab);
+}
+
+/* avatar: canted insert panel beside the statements, never touching the card */
+.hero__avatar {
+  grid-area: avatar;
+  align-self: start;
+  justify-self: start;
+  width: clamp(112px, 10.5vw, 158px);
+  margin-top: 4px;
+  transform: rotate(var(--cant));
+}
+
+/* the card: a deliberate cut slab. Rising top edge on the house cant, chamfered tail,
+   hard accent shadow following the cut, a cold rim along the top edge and an accent tab. */
+.hero__card {
+  --card-clip: polygon(0 30px, 100% 0, 100% calc(100% - 46px), calc(100% - 46px) 100%, 0 100%);
+  grid-area: card;
+  position: relative;
+  isolation: isolate;
+  justify-self: start;
+  width: min(100%, 610px);
+  padding: 48px clamp(22px, 3vw, 40px) 28px clamp(22px, 3vw, 40px);
+  color: var(--c-text);
+}
+.hero__card::before,
+.hero__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--card-clip);
+  pointer-events: none;
+}
+.hero__card::before {
+  z-index: -1;
+  /* cold rim along the rising top edge, then the surface */
+  background:
+    linear-gradient(-2.8deg, transparent calc(100% - 36px), var(--c-rim) calc(100% - 36px), var(--c-rim) calc(100% - 31px), transparent calc(100% - 31px)) top / 100% 100% no-repeat,
+    var(--c-surface);
+}
+.hero__card::after {
+  z-index: -2;
+  background: var(--c-accent);
+  transform: translate(var(--off-l), var(--off-l));
+}
+/* accent tab, cut into the top-left like a marker on a script page */
+.hero__card > .hero__bio::before {
+  content: "";
+  position: absolute;
+  left: clamp(22px, 3vw, 40px);
+  top: 22px;
+  width: 58px;
+  height: 14px;
+  background: var(--c-accent);
+  transform: skewX(var(--skew-btn)) rotate(var(--cant));
+}
+.hero__bio {
+  max-width: 50ch;
+  margin: 0 0 12px;
+  color: var(--c-text-mute);
+}
+.hero__reach { margin: 0 0 22px; color: var(--c-text-mute); }
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 30px;
+}
+
+.hero__down {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(clamp(24px, 4vh, 40px) + 9vw);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: var(--title-text);
+  background: var(--title-slab);
+  box-shadow: 4px 4px 0 var(--c-accent);
+  transform: skewX(var(--skew-btn));
+}
+.hero__down .et-icon { transform: skewX(calc(var(--skew-btn) * -1)); }
+[data-motion="full"] .hero__down:hover .et-icon { animation: hero-nudge 420ms forwards; }
+@keyframes hero-nudge {
+  0% { transform: skewX(12deg) translateY(0); animation-timing-function: var(--ease-anticipate); }
+  30% { transform: skewX(12deg) translateY(-5px); animation-timing-function: var(--ease-snap); }
+  55% { transform: skewX(12deg) translateY(7px); animation-timing-function: var(--ease-settle); }
+  100% { transform: skewX(12deg) translateY(3px); }
+}
+
+/* opening skip control */
+.hero__skip {
+  position: fixed;
+  z-index: var(--z-skip);
+  right: clamp(16px, 4vw, 48px);
+  bottom: calc(clamp(24px, 4vh, 40px) + 72px); /* above the scroll-down arrow */
+  min-height: 44px;
+  padding: 12px 18px;
+  font: 700 0.875rem/1 var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--title-text);
+  background: var(--title-slab);
+  border: 2px solid var(--c-accent);
+}
+
+/* ---- tablet ---- */
+@media (max-width: 1023px) {
+  .hero__content { padding-top: clamp(120px, 15vh, 170px); }
+  .hero__title { font-size: clamp(76px, 13.6vw, 140px); }
+  .hero__card { width: min(100%, 548px); }
+}
+
+/* ---- phones: stacked title with the avatar beside the second word; card right after the statements ---- */
+@media (max-width: 600px) {
+  .hero { --pdist: 8vh; }
+  .hero__content {
+    padding: 74px 18px 28px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title avatar"
+      "lines lines"
+      "card  card";
+    align-content: start;
+    column-gap: 12px;
+  }
+  .hero__title {
+    font-size: clamp(66px, 23vw, 96px);
+    margin: 4px 0 18px -0.06em;
+    white-space: normal;
+  }
+  .hero__title .et-title__word { display: table; }
+  .hero__title .et-title__word--2 { margin: 0.06em 0 0 0.42em; }
+  .hero__avatar {
+    width: clamp(84px, 27vw, 112px);
+    align-self: end;
+    margin: 0 4px 22px 0;
+  }
+  .hero__lines { font-size: 0.9688rem; margin-bottom: 16px; }
+  .hero__line { margin-bottom: 4px; }
+  .hero__line > span { padding: 0.28em 0.55em 0.3em; }
+  .hero__card {
+    --card-clip: polygon(0 18px, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%);
+    padding: 34px 18px 20px;
+    width: calc(100% - 8px);
+  }
+  .hero__card::before {
+    background:
+      linear-gradient(-2.6deg, transparent calc(100% - 22px), var(--c-rim) calc(100% - 22px), var(--c-rim) calc(100% - 18px), transparent calc(100% - 18px)) top / 100% 100% no-repeat,
+      var(--c-surface);
+  }
+  .hero__card > .hero__bio::before { top: 12px; left: 18px; width: 42px; height: 10px; }
+  .hero__bio { font-size: 0.9375rem; line-height: 1.5; margin-bottom: 8px; }
+  .hero__reach { font-size: 0.9375rem; line-height: 1.5; margin-bottom: 14px; }
+  .hero__actions { gap: 10px 18px; }
+  .hero__actions .et-btn__face { min-height: 46px; padding: 12px 20px; }
+  .hero__social { gap: 0 18px; }
+  /* opening skip: the empty corner right of the first name, so it never covers text or links */
+  .hero__skip { top: 50px; right: 8px; bottom: auto; padding: 10px 12px; font-size: 13px; }
+  .hero__down { position: relative; right: auto; bottom: auto; margin: 22px 0 0 auto; grid-column: 1 / -1; justify-self: end; width: 46px; height: 46px; }
+}

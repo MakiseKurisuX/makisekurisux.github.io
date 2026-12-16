@@ -1,0 +1,62 @@
+/* Scene cuts: a canted slab over the seam between two paintings. Zero layout height, so there is never an
+   empty band. skewY keeps it exactly frame-wide (no horizontal overflow). --cut-t must stay above the rise
+   of the cant across the frame (10.5vw at 6deg) or the straight seam would show at the edges. */
+.et-cut {
+  --cut-t: 11.2vw;
+  position: relative;
+  z-index: var(--z-cut);
+  height: 0;
+  pointer-events: none;
+}
+.et-cut__band {
+  position: absolute;
+  inset: calc(var(--cut-t) / -2) 0 auto 0;
+  height: var(--cut-t);
+  overflow: hidden;
+  transform: skewY(var(--cant));
+  background: var(--c-ink);
+  border-top: var(--ink-mid) solid var(--c-rim);
+  border-bottom: clamp(5px, 0.8vw, 12px) solid var(--c-accent);
+}
+.et-cut__piece { position: absolute; display: block; }
+
+/* ---- slash: one paper blade and an accent sliver crossing it from the other side ---- */
+.et-cut__slab { inset: 26% -2% 26% 8%; background: var(--title-text); clip-path: polygon(7% 0, 100% 0, 100% 100%, 0 100%); }
+.et-cut__sliver { inset: 60% 34% 10% -2%; background: var(--c-accent); clip-path: polygon(0 0, 100% 0, 95% 100%, 0 100%); }
+.et-cut--flip .et-cut__slab { inset: 26% 8% 26% -2%; clip-path: polygon(0 0, 100% 0, 93% 100%, 0 100%); }
+.et-cut--flip .et-cut__sliver { inset: 10% -2% 60% 34%; clip-path: polygon(5% 0, 100% 0, 100% 100%, 0 100%); }
+
+/* ---- shutter: slats biting in alternately from the top and the bottom edge ---- */
+.et-cut__slat { width: 10%; height: 62%; background: var(--title-text); transform: skewX(-24deg); }
+.et-cut__slat--up { top: 0; }
+.et-cut__slat--down { bottom: 0; background: var(--c-accent); }
+
+/* ---- burst: the loudest, used once: the whole slab goes hot, ink speed lines tear through it ---- */
+.et-cut--burst .et-cut__band { background: var(--c-accent); border-bottom-color: var(--c-ink); }
+.et-cut__lines { inset: 0; width: 100%; height: 100%; max-width: none; fill: var(--c-ink); }
+.et-cut__wedge { inset: 34% -2% 34% 40%; background: var(--title-text); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+
+/* ---- motion: scroll-linked and stepped on twos. Longhands only (the minifier breaks the shorthand) ---- */
+@supports (animation-timeline: view()) {
+  [data-motion="full"] .et-cut { view-timeline: --et-cut block; view-timeline-inset: -12vw; }
+  [data-motion="full"] .et-cut__piece {
+    animation-timing-function: var(--ease-twos);
+    animation-fill-mode: both;
+    animation-duration: auto;
+    animation-timeline: --et-cut;
+    animation-range: cover 12% cover 44%;
+  }
+  [data-motion="full"] .et-cut__slab { animation-name: et-cut-right; }
+  [data-motion="full"] .et-cut__sliver { animation-name: et-cut-left; animation-range: cover 26% cover 50%; }
+  [data-motion="full"] .et-cut--flip .et-cut__slab { animation-name: et-cut-left; }
+  [data-motion="full"] .et-cut--flip .et-cut__sliver { animation-name: et-cut-right; }
+  [data-motion="full"] .et-cut__slat--up { animation-name: et-cut-up; }
+  [data-motion="full"] .et-cut__slat--down { animation-name: et-cut-down; animation-range: cover 22% cover 50%; }
+  [data-motion="full"] .et-cut__lines { animation-name: et-cut-burst; }
+  [data-motion="full"] .et-cut__wedge { animation-name: et-cut-right; animation-range: cover 28% cover 48%; }
+}
+@keyframes et-cut-right { from { translate: 100% 0; } to { translate: 0 0; } }
+@keyframes et-cut-left { from { translate: -105% 0; } to { translate: 0 0; } }
+@keyframes et-cut-up { from { translate: 0 -105%; } to { translate: 0 0; } }
+@keyframes et-cut-down { from { translate: 0 105%; } to { translate: 0 0; } }
+@keyframes et-cut-burst { from { scale: 3 1; } to { scale: 1 1; } }

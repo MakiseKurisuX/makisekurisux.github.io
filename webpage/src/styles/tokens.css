@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Design tokens: "Night cut".
+   Two lighting states of ONE scene: night (default) and morning (wet early
+   morning after the rain). Components and art read only these variables, so
+   relighting is a single attribute swap on <html data-theme>.
+   Breakpoints cannot be variables in media queries; they are listed here and
+   in src/foundation/tokens.ts:  sm 480px · md 768px · lg 1024px · xl 1440px.
+   ========================================================================== */
+
+:root {
+  /* ---- type ---- */
+  --font-display: "Anton", "Impact", "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --fs-hero: clamp(84px, 13.2vw, 196px);      /* hero title only */
+  --fs-display-l: clamp(52px, 8.4vw, 128px);  /* section title cards */
+  --fs-display-m: clamp(34px, 4.6vw, 64px);   /* sub title cards */
+  --fs-display-s: clamp(24px, 2.4vw, 32px);   /* small display labels */
+  --fs-lead: clamp(1.0625rem, 1.45vw, 1.3125rem);       /* short punchy lines */
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9062rem;
+  --fs-label: 0.8125rem;                           /* uppercase, tracked */
+  --fs-mono: 0.875rem;
+  --lh-display: 0.86;
+  --lh-tight: 1.2;
+  --lh-body: 1.6;
+  --track-label: 0.14em;
+  --track-display: 0.005em;
+  --fw-body: 420;
+  --fw-strong: 680;
+  --fw-heavy: 800;
+
+  /* ---- spacing (4px base) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+  --sp-10: 128px;
+  --gutter: clamp(20px, 6vw, 96px);           /* page side padding */
+  /* clear the scene-cut slab: its lower edge reaches 10.5vw below the seam at the left, 10.5vw above it at the right */
+  --cut-clear: calc(10.5vw + clamp(20px, 3vw, 48px));
+  --cut-clear-end: calc(10.5vw + clamp(28px, 3vw, 48px));
+  --section-pad: clamp(72px, 11vw, 160px);    /* vertical padding inside a section */
+  --measure: 62ch;                            /* max line length for body text */
+
+  /* ---- cant (camera roll) ---- */
+  --cant: -6deg;          /* the house angle: title cards, slabs, the scene */
+  --cant-soft: -3deg;     /* panels that carry body text */
+  --cant-counter: 4deg;   /* the occasional opposing beat */
+  --skew-btn: -12deg;     /* buttons and chips (skewX) */
+
+  /* ---- ink weights (line widths for CSS-drawn ink; art uses the same scale ×2 at 1600-wide) ---- */
+  --ink-hair: 1.5px;
+  --ink-thin: 2px;
+  --ink-mid: 3px;
+  --ink-heavy: 5px;
+  --ink-slab: 8px;
+
+  /* ---- hard shadows (no blur, ever) ---- */
+  --off-s: 4px;
+  --off-m: 6px;
+  --off-l: 10px;
+  --off-xl: 16px;
+
+  /* ---- z layers ---- */
+  --z-backdrop: 0;   /* painted layers behind content */
+  --z-fg-art: 2;     /* foreground art (cables, railing) */
+  --z-content: 3;    /* text and controls */
+  --z-cut: 4;        /* scene-cut bands */
+  --z-rail: 20;
+  --z-nav: 30;
+  --z-skip: 40;      /* skip-to-content, opening skip */
+  --z-top: 50;
+
+  /* ---- motion (anime timing: anticipation → snap → settle; cuts are 0 ms) ---- */
+  --dur-anticipate: 90ms;
+  --dur-snap: 130ms;
+  --dur-settle: 260ms;
+  --dur-smash: 180ms;
+  --dur-wipe: 420ms;
+  --ease-anticipate: cubic-bezier(0.5, 0, 0.9, 0.45);  /* slow wind-up, pull back */
+  --ease-snap: cubic-bezier(0.05, 0.9, 0.1, 1);        /* almost instant arrival */
+  --ease-settle: cubic-bezier(0.3, 1.55, 0.5, 1);      /* one small overshoot */
+  --ease-smash: cubic-bezier(0.2, 1.6, 0.4, 1);
+  --ease-cut: steps(1, end);                           /* a hard cut */
+  --ease-twos: steps(6, end);                          /* "on twos": choppy, drawn feel for scroll-linked moves */
+
+  /* ---- breakpoints (reference only) ---- */
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1440px;
+}
+
+@media (max-width: 480px) {
+  :root { --fs-body: 1rem; --fs-small: 0.875rem; --fs-mono: 0.8125rem; }
+}
+
+/* ==========================================================================
+   NIGHT (default): rain-wet Singapore street, sodium lamp, one red signal.
+   ========================================================================== */
+:root,
+[data-theme="night"] {
+  /* UI */
+  --c-page: #05060f;          /* page background between scenes */
+  --c-ink: #05060f;           /* ink lines and ink slabs */
+  --c-surface: #05060f;       /* slab that carries body text */
+  --c-surface-2: #12163a;     /* secondary slab */
+  --c-text: #f4f0e6;          /* paper white */
+  --c-text-mute: #cfcbe0;     /* secondary text, ≥ 7:1 on surface */
+  --c-accent: #ff4524;        /* the one hot accent: fills, rules, hard shadows */
+  --c-on-accent: #05060f;     /* text on accent fills (5.8:1) */
+  --c-accent-text: #ff6a4d;   /* accent used AS text on dark (7:1) */
+  --c-rim: #8fe3f0;           /* cold rim light */
+  --c-focus: #8fe3f0;
+  --c-shadow: #000;           /* neutral hard shadow */
+  --c-scrim: rgba(5, 6, 15, 0.9);
+  /* title card */
+  --title-slab: #05060f;
+  --title-text: #f4f0e6;
+  --title-ghost: #ff4524;
+  --title-keyline: #8fe3f0;
+
+  /* scene tones (used by the painted SVG through classes in scene.css) */
+  --sc-sky0: #0b0e24;
+  --sc-sky1: #1c1b45;
+  --sc-sky2: #3a2552;
+  --sc-cloud1: #1c1b45;
+  --sc-cloud2: #231f4d;
+  --sc-cloud3: #2b2453;
+  --sc-cloudlit1: #2b2557;
+  --sc-cloudlit2: #40295a;
+  --sc-cloudlit3: #5a2f5c;
+  --sc-far: #171a3c;          /* distant blocks, haze */
+  --sc-far-lit: #232858;
+  --sc-deep: #0a0c1c;         /* core shadow */
+  --sc-body: #141a35;         /* base tone of lit masses */
+  --sc-mid: #1f2a4f;          /* half tone */
+  --sc-lit: #3d7f99;          /* lit planes, dim rim */
+  --sc-rim: #8fe3f0;          /* hot rim */
+  --sc-ink: #05060f;
+  --sc-corridor: #dff6ff;     /* fluorescent corridor tubes */
+  --sc-warm: #ffc66e;         /* lit windows */
+  --sc-glass: #9fd7ff;        /* cool windows / TV glow */
+  --sc-accent: #ff4524;       /* the signal */
+  --sc-signal-off: #2a1414;   /* the unlit signal lens */
+  --sc-figure: #ffe1d6;       /* the pictogram on the lit lens */
+  --sc-lamp: #fff4d6;         /* lamp tube */
+  --sc-cloth1: #6a5aa0;       /* laundry: lit by the corridor tubes; never the accent's hue */
+  --sc-cloth2: #c8d3ea;
+  --sc-cloth3: #3f74a0;
+  --sc-wet: #0a0d20;          /* wet road */
+  --sc-puddle: #1a2148;       /* puddle catching the sky */
+  --sc-rain-far: #a9d6ff;
+  --sc-rain-near: #d8efff;
+  --sc-rain-opacity: 0.55;
+  --sc-glow-lamp: rgba(255, 228, 170, 0.5);
+  --sc-glow-signal: rgba(255, 69, 36, 0.5);
+  --sc-glow-on: 1;
+}
+
+/* ==========================================================================
+   MORNING: the same street at first light after the rain. Lamps and
+   corridor tubes are off, the sky is washed, the signal is still red.
+   ========================================================================== */
+[data-theme="morning"] {
+  --c-page: #e9e4f0;
+  --c-ink: #10132a;
+  --c-surface: #f7f3ea;
+  --c-surface-2: #dcd8e8;
+  --c-text: #10132a;
+  --c-text-mute: #3a3e5c;
+  --c-accent: #ff4524;
+  --c-on-accent: #10132a;     /* 5.4:1 */
+  --c-accent-text: #c2290d;   /* 5.2:1 on surface */
+  --c-rim: #ffb27a;
+  --c-focus: #1c3fd1;
+  --c-shadow: #10132a;
+  --c-scrim: rgba(247, 243, 234, 0.92);
+  --title-slab: #10132a;
+  --title-text: #f7f3ea;
+  --title-ghost: #ff4524;
+  --title-keyline: #ffb27a;
+
+  --sc-sky0: #6f88bd;
+  --sc-sky1: #aab6d6;
+  --sc-sky2: #f1c4a6;
+  --sc-cloud1: #93a3cb;
+  --sc-cloud2: #a9b2d2;
+  --sc-cloud3: #c3bfd6;
+  --sc-cloudlit1: #d7d6e8;
+  --sc-cloudlit2: #ecd6d2;
+  --sc-cloudlit3: #f7d2b8;
+  --sc-far: #9aa5c6;
+  --sc-far-lit: #b7bfd9;
+  --sc-deep: #3e4670;
+  --sc-body: #5d678f;
+  --sc-mid: #7d87ad;
+  --sc-lit: #aeb7d6;
+  --sc-rim: #ffd6ad;
+  --sc-ink: #1a1f3d;
+  --sc-corridor: #c3cce2;
+  --sc-warm: #8f9abb;
+  --sc-glass: #dfe7f5;
+  --sc-accent: #ff4524;
+  --sc-signal-off: #2c3352;
+  --sc-figure: #ffe1d6;
+  --sc-lamp: #d9d6cc;
+  --sc-cloth1: #d97a5c;
+  --sc-cloth2: #f0e6d0;
+  --sc-cloth3: #7fa0c8;
+  --sc-wet: #48507a;
+  --sc-puddle: #c5cde6;
+  --sc-rain-far: #ffffff;
+  --sc-rain-near: #ffffff;
+  --sc-rain-opacity: 0.22;
+  --sc-glow-lamp: rgba(255, 228, 170, 0);
+  --sc-glow-signal: rgba(255, 69, 36, 0.28);
+  --sc-glow-on: 0;
+}
